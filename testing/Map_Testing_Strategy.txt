@@ -1,0 +1,19 @@
+HIDDEN CITY - MAP TESTING STRATEGY
+Tester: Mohamed Mubin Bala
+Role: Requirements & QA
+
+Objective:
+Ensure the map functions correctly and provides users with accurate discovery and location information.
+
+Starting Strategy:
+- Confirm the map loads correctly when the screen opens.
+- Test map behaviour with stable and unstable internet connections.
+- Verify discoveries appear in the correct locations.
+- Test zooming, panning and marker interaction.
+- Check that selecting a marker displays the correct discovery information.
+- Test behaviour when location permission is allowed or denied.
+- Record map loading, marker or location problems as defects.
+- Retest failed cases after fixes are implemented.
+
+Expected Result:
+The map should load reliably, respond correctly to user interaction and display accurate discovery information.

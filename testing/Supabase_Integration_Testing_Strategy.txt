@@ -1,0 +1,19 @@
+HIDDEN CITY - SUPABASE INTEGRATION TESTING STRATEGY
+Tester: Mohamed Mubin Bala
+Role: Requirements & QA
+
+Objective:
+Verify that the application communicates correctly with Supabase and handles stored data reliably.
+
+Starting Strategy:
+- Confirm the application connects to Supabase successfully.
+- Test creating and retrieving user-related data where implemented.
+- Verify discovery information retrieved from the database is displayed correctly.
+- Check that submitted data is stored with the expected values.
+- Test application behaviour when the database or network is unavailable.
+- Check that failed requests produce suitable error handling rather than crashes.
+- Compare displayed application data with the corresponding database records.
+- Record integration defects and retest after fixes.
+
+Expected Result:
+Data should move correctly between the application and Supabase, with connection or data errors handled safely.

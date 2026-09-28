@@ -1,0 +1,20 @@
+HIDDEN CITY - DEFECT MANAGEMENT STRATEGY
+Tester: Mohamed Mubin Bala
+Role: Requirements & QA
+
+Objective:
+Maintain a clear process for identifying, documenting, communicating and retesting project defects.
+
+Starting Strategy:
+- Give each identified defect a clear and concise title.
+- Record the component affected and the steps required to reproduce the problem.
+- State the expected result and the actual result.
+- Add screenshots or supporting evidence when useful.
+- Categorise defects by severity or impact where appropriate.
+- Communicate defects clearly to the relevant team member.
+- Retest each defect after a fix is submitted.
+- Check that fixes do not break previously working functionality.
+- Close defects only after successful verification.
+
+Expected Result:
+Defects should be easy for the team to reproduce, fix and verify, with a clear record of testing progress.

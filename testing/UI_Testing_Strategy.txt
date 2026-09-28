@@ -1,0 +1,19 @@
+HIDDEN CITY - UI TESTING STRATEGY
+Tester: Mohamed Mubin Bala
+Role: Requirements & QA
+
+Objective:
+Ensure the application interface is clear, consistent and works correctly across the main user flows.
+
+Starting Strategy:
+- Check that screens, buttons, icons and text display correctly.
+- Test navigation between all available screens.
+- Verify buttons perform the expected action.
+- Check layouts for overlapping, cut-off or incorrectly aligned elements.
+- Test forms with valid, invalid and empty inputs.
+- Confirm error and success messages are clear and displayed at the correct time.
+- Record UI defects with steps to reproduce them.
+- Retest failed cases after fixes are implemented.
+
+Expected Result:
+The interface should be consistent, readable and easy to navigate without broken or unresponsive elements.

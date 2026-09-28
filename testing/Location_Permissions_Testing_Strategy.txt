@@ -1,0 +1,19 @@
+HIDDEN CITY - LOCATION PERMISSIONS TESTING STRATEGY
+Tester: Mohamed Mubin Bala
+Role: Requirements & QA
+
+Objective:
+Ensure location-based functionality behaves correctly when users allow, deny or change location permissions.
+
+Starting Strategy:
+- Test the application when location permission is granted.
+- Test the application when location permission is denied.
+- Check the message shown when location access is unavailable.
+- Verify the application does not crash when permission is denied.
+- Test location functionality after permissions are changed in device settings.
+- Check that the user's location is updated correctly when available.
+- Verify location-dependent map features respond correctly.
+- Record permission-related defects and retest after fixes.
+
+Expected Result:
+Location features should work when permission is available and fail gracefully when permission is denied or unavailable.

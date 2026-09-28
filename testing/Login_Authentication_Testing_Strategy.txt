@@ -1,0 +1,20 @@
+HIDDEN CITY - LOGIN & AUTHENTICATION TESTING STRATEGY
+Tester: Mohamed Mubin Bala
+Role: Requirements & QA
+
+Objective:
+Verify that registration, login, logout and authentication controls work correctly and securely.
+
+Starting Strategy:
+- Test registration using valid user details.
+- Test registration with missing or invalid information.
+- Test login using correct credentials.
+- Test login using incorrect credentials.
+- Verify appropriate error messages are shown after failed attempts.
+- Confirm authenticated users can access protected application areas.
+- Confirm unauthenticated users cannot access protected areas directly.
+- Test logout and verify the user session ends correctly.
+- Record authentication defects and retest them after fixes.
+
+Expected Result:
+Only valid authenticated users should gain access to protected functionality, with invalid attempts handled correctly.
