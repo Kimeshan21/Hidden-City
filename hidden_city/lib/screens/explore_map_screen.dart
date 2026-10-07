@@ -5,6 +5,10 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../models/discovery.dart';
+import '../repositories/discovery_repository.dart';
+import '../services/supabase_service.dart';
+
 /// OpenStreetMap-powered map for the Hidden City Explore screen.
 ///
 /// Discovery data is local for now so the map can be tested independently.
@@ -25,6 +29,9 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   LatLng _currentLocation = _defaultCenter;
   bool _isLoadingLocation = true;
   String _selectedCategory = 'All';
+  List<Discovery> _discoveries = const [];
+  bool _isLoadingDiscoveries = true;
+  String? _discoveryError;
 
   final List<_DiscoveryPin> _discoveries = const [
     _DiscoveryPin(
@@ -59,6 +66,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   void initState() {
     super.initState();
     _determinePosition();
+    _loadDiscoveries();
   }
 
   @override
@@ -104,16 +112,46 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     }
   }
 
-  List<_DiscoveryPin> get _filteredDiscoveries {
+  Future<void> _loadDiscoveries() async {
+    if (!SupabaseService.isConfigured) {
+      if (mounted) {
+        setState(() => _isLoadingDiscoveries = false);
+      }
+      return;
+    }
+
+    try {
+      final discoveries =
+          await DiscoveryRepository().fetchApprovedDiscoveries();
+
+      if (!mounted) return;
+
+      setState(() {
+        _discoveries = discoveries;
+        _isLoadingDiscoveries = false;
+        _discoveryError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoadingDiscoveries = false;
+        _discoveryError = 'Could not load nearby discoveries.';
+      });
+    }
+  }
+
+  List<Discovery> get _filteredDiscoveries {
     final query = _searchController.text.trim().toLowerCase();
 
     return _discoveries.where((discovery) {
       final categoryMatches = _selectedCategory == 'All' ||
-          discovery.category == _selectedCategory;
+          discovery.categoryName == _selectedCategory;
 
       final searchMatches = query.isEmpty ||
           discovery.title.toLowerCase().contains(query) ||
-          discovery.category.toLowerCase().contains(query);
+          (discovery.categoryName ?? '').toLowerCase().contains(query) ||
+          (discovery.locationName ?? '').toLowerCase().contains(query);
 
       return categoryMatches && searchMatches;
     }).toList();
@@ -173,10 +211,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       height: 52,
                       child: GestureDetector(
                         onTap: () => _showDiscoveryDetails(context, discovery),
-                        child: _DiscoveryMarker(
-                          icon: discovery.icon,
-                          color: discovery.color,
-                        ),
+                        child: const _DiscoveryMarker(),
                       ),
                     ),
                   ),
@@ -293,6 +328,30 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               child: const Icon(Icons.my_location, color: Colors.white),
             ),
           ),
+          if (_isLoadingDiscoveries)
+            const Positioned(
+              top: 150,
+              left: 20,
+              right: 20,
+              child: Card(
+                child: Padding(
+                  padding: EdgeInsets.all(10),
+                  child: Text('Loading discoveries...'),
+                ),
+              ),
+            ),
+          if (_discoveryError != null)
+            Positioned(
+              top: 150,
+              left: 20,
+              right: 20,
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Text('Could not load nearby discoveries.'),
+                ),
+              ),
+            ),
           if (_isLoadingLocation)
             const Positioned(
               top: 120,
@@ -314,7 +373,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
 
   void _showDiscoveryDetails(
     BuildContext context,
-    _DiscoveryPin discovery,
+    Discovery discovery,
   ) {
     showModalBottomSheet(
       context: context,
@@ -385,7 +444,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                discovery.rating.toString(),
+                                'Recent',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -393,7 +452,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '•  ${discovery.distance}',
+                                '•  ${discovery.locationName ?? 'Nearby'}',
                                 style: const TextStyle(
                                   color: Colors.white54,
                                   fontSize: 13,
@@ -412,7 +471,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              discovery.status,
+                              \${_confirmationLabel(discovery.lastConfirmedAt)},
                               style: const TextStyle(
                                 color: Colors.tealAccent,
                                 fontSize: 12,
@@ -456,58 +515,34 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   }
 }
 
-class _DiscoveryPin {
-  final String title;
-  final String category;
-  final LatLng location;
-  final String distance;
-  final String status;
-  final int likes;
-  final double rating;
-  final IconData icon;
-  final Color color;
-  final String imageUrl;
+String _confirmationLabel(DateTime confirmedAt) {
+  final age = DateTime.now().difference(confirmedAt);
 
-  const _DiscoveryPin({
-    required this.title,
-    required this.category,
-    required this.location,
-    required this.distance,
-    required this.status,
-    required this.likes,
-    required this.rating,
-    required this.icon,
-    required this.color,
-    required this.imageUrl,
-  });
+  if (age.inMinutes < 60) return 'Confirmed ${age.inMinutes}m ago';
+  if (age.inHours < 24) return 'Confirmed ${age.inHours}h ago';
+  return 'Confirmed ${age.inDays}d ago';
 }
 
 class _DiscoveryMarker extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-
-  const _DiscoveryMarker({
-    required this.icon,
-    required this.color,
-  });
+  const _DiscoveryMarker();
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: color,
+        color: Colors.deepOrangeAccent,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.40),
+            color: Colors.deepOrangeAccent.withOpacity(0.40),
             blurRadius: 10,
             spreadRadius: 2,
           ),
         ],
         border: Border.all(color: Colors.white, width: 2),
       ),
-      child: Center(
-        child: Icon(icon, color: Colors.white, size: 24),
+      child: const Center(
+        child: Icon(Icons.place, color: Colors.white, size: 24),
       ),
     );
   }
