@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'errors/error_handler.dart';
-import 'screens/login_screen.dart';
-import 'theme/app_theme.dart';
+import 'screens/explore_map_screen.dart';
 import 'services/supabase_service.dart';
 
 Future<void> main() async {
@@ -22,8 +21,8 @@ class HiddenCityApp extends StatelessWidget {
     return MaterialApp(
       title: 'Hidden City',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: const LoginScreen(),
+      theme: ThemeData.dark(useMaterial3: true),
+      home: const ExploreMapScreen(),
     );
   }
 }
