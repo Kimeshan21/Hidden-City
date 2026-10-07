@@ -9,10 +9,11 @@ import '../models/discovery.dart';
 import '../repositories/discovery_repository.dart';
 import '../services/supabase_service.dart';
 
-/// OpenStreetMap-powered map for the Hidden City Explore screen.
+/// OpenStreetMap-powered Explore map.
 ///
-/// Discovery data is local for now so the map can be tested independently.
-/// It can later be replaced with the Supabase approved_discoveries view.
+/// Approved discoveries come from the Supabase approved_discoveries view.
+/// When Supabase credentials are not supplied, the screen remains usable as
+/// an empty map so UI development can continue without exposing secrets.
 class ExploreMapScreen extends StatefulWidget {
   const ExploreMapScreen({super.key});
 
@@ -23,44 +24,25 @@ class ExploreMapScreen extends StatefulWidget {
 class _ExploreMapScreenState extends State<ExploreMapScreen> {
   static const LatLng _defaultCenter = LatLng(-29.8587, 31.0218);
 
+  static const List<String> _categories = [
+    'All',
+    'Food & Drinks',
+    'Markets',
+    'Parks & Nature',
+    'Animals & Wildlife',
+    'Activities',
+    'Other',
+  ];
+
   final MapController _mapController = MapController();
   final TextEditingController _searchController = TextEditingController();
 
   LatLng _currentLocation = _defaultCenter;
-  bool _isLoadingLocation = true;
-  String _selectedCategory = 'All';
   List<Discovery> _discoveries = const [];
+  String _selectedCategory = 'All';
+  bool _isLoadingLocation = true;
   bool _isLoadingDiscoveries = true;
   String? _discoveryError;
-
-  final List<_DiscoveryPin> _discoveries = const [
-    _DiscoveryPin(
-      title: 'Street Tacos Pop-Up',
-      category: 'Food',
-      location: LatLng(-29.8587, 31.0218),
-      distance: '0.4 km away',
-      status: 'Active Now',
-      likes: 24,
-      rating: 4.8,
-      icon: Icons.restaurant,
-      color: Colors.deepOrange,
-      imageUrl:
-          'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500',
-    ),
-    _DiscoveryPin(
-      title: 'Secret Viewpoint',
-      category: 'Nature',
-      location: LatLng(-29.8500, 31.0250),
-      distance: '1.2 km away',
-      status: 'Open 24/7',
-      likes: 42,
-      rating: 4.9,
-      icon: Icons.terrain,
-      color: Colors.teal,
-      imageUrl:
-          'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=500',
-    ),
-  ];
 
   @override
   void initState() {
@@ -78,6 +60,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   Future<void> _determinePosition() async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
       if (!serviceEnabled) {
         if (mounted) setState(() => _isLoadingLocation = false);
         return;
@@ -96,7 +79,6 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
       }
 
       final position = await Geolocator.getCurrentPosition();
-
       if (!mounted) return;
 
       final location = LatLng(position.latitude, position.longitude);
@@ -114,9 +96,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
 
   Future<void> _loadDiscoveries() async {
     if (!SupabaseService.isConfigured) {
-      if (mounted) {
-        setState(() => _isLoadingDiscoveries = false);
-      }
+      if (mounted) setState(() => _isLoadingDiscoveries = false);
       return;
     }
 
@@ -150,6 +130,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
 
       final searchMatches = query.isEmpty ||
           discovery.title.toLowerCase().contains(query) ||
+          (discovery.description).toLowerCase().contains(query) ||
           (discovery.categoryName ?? '').toLowerCase().contains(query) ||
           (discovery.locationName ?? '').toLowerCase().contains(query);
 
@@ -163,6 +144,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final discoveries = _filteredDiscoveries;
+
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
       body: Stack(
@@ -204,7 +187,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       ),
                     ),
                   ),
-                  ..._filteredDiscoveries.map(
+                  ...discoveries.map(
                     (discovery) => Marker(
                       point: discovery.location,
                       width: 52,
@@ -227,6 +210,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               ),
             ],
           ),
+
+          // Search and category controls.
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -282,16 +267,16 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
-                      children: ['All', 'Food', 'Nature', 'Events'].map((cat) {
-                        final selected = _selectedCategory == cat;
+                      children: _categories.map((category) {
+                        final selected = _selectedCategory == category;
 
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: FilterChip(
-                            label: Text(cat),
+                            label: Text(category),
                             selected: selected,
                             onSelected: (_) {
-                              setState(() => _selectedCategory = cat);
+                              setState(() => _selectedCategory = category);
                             },
                             backgroundColor: Colors.black.withOpacity(0.50),
                             selectedColor: Colors.deepOrangeAccent,
@@ -319,15 +304,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               ),
             ),
           ),
-          Positioned(
-            right: 16,
-            bottom: 30,
-            child: FloatingActionButton.small(
-              backgroundColor: const Color(0xFF1F1F1F),
-              onPressed: _recenterMap,
-              child: const Icon(Icons.my_location, color: Colors.white),
-            ),
-          ),
+
           if (_isLoadingDiscoveries)
             const Positioned(
               top: 150,
@@ -340,6 +317,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                 ),
               ),
             ),
+
           if (_discoveryError != null)
             Positioned(
               top: 150,
@@ -348,10 +326,21 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               child: Card(
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: Text('Could not load nearby discoveries.'),
+                  child: Text(_discoveryError!),
                 ),
               ),
             ),
+
+          Positioned(
+            right: 16,
+            bottom: 30,
+            child: FloatingActionButton.small(
+              backgroundColor: const Color(0xFF1F1F1F),
+              onPressed: _recenterMap,
+              child: const Icon(Icons.my_location, color: Colors.white),
+            ),
+          ),
+
           if (_isLoadingLocation)
             const Positioned(
               top: 120,
@@ -403,22 +392,17 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        discovery.imageUrl,
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          width: 90,
-                          height: 90,
-                          color: Colors.grey.shade800,
-                          child: const Icon(
-                            Icons.image_not_supported,
-                            color: Colors.white38,
-                          ),
-                        ),
+                    Container(
+                      width: 90,
+                      height: 90,
+                      decoration: BoxDecoration(
+                        color: Colors.deepOrangeAccent.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.place,
+                        color: Colors.deepOrangeAccent,
+                        size: 42,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -435,54 +419,45 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.star,
-                                color: Colors.amber,
-                                size: 16,
+                          if (discovery.categoryName != null)
+                            Text(
+                              discovery.categoryName!,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Recent',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                '•  ${discovery.locationName ?? 'Nearby'}',
-                                style: const TextStyle(
-                                  color: Colors.white54,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
+                            ),
+                          const SizedBox(height: 8),
+                          Text(
+                            discovery.locationName ?? 'Nearby discovery',
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.teal.withOpacity(0.20),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              \${_confirmationLabel(discovery.lastConfirmedAt)},
-                              style: const TextStyle(
-                                color: Colors.tealAccent,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          Text(
+                            _confirmationLabel(discovery.lastConfirmedAt),
+                            style: const TextStyle(
+                              color: Colors.tealAccent,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  discovery.description,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
