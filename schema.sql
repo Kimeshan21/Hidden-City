@@ -99,7 +99,11 @@ create index if not exists interactions_post_id_idx on public.interactions(post_
 create index if not exists reports_resolved_idx on public.reports(resolved);
 
 create or replace function public.set_updated_at()
-returns trigger language plpgsql security invoker as $$
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $
 begin new.updated_at = now(); return new; end;
 $$;
 
@@ -267,3 +271,10 @@ from public.posts p
 left join public.categories c on c.id=p.category_id
 left join public.profiles pr on pr.id=p.user_id
 where p.status='approved';
+
+
+-- Security hardening applied after the initial schema deployment.
+-- These functions are used internally by triggers/RLS and should not be
+-- callable through the public REST RPC surface.
+revoke execute on function public.handle_new_user() from anon, authenticated;
+revoke execute on function public.is_admin() from anon, authenticated;
