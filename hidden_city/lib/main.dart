@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 
-import 'screens/login_screen.dart';
-import 'theme/app_theme.dart';
+import 'errors/error_handler.dart';
+import 'screens/auth_gate.dart';
+import 'services/supabase_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  ErrorHandler.initialize();
+  await SupabaseService.initialize();
+
   runApp(const HiddenCityApp());
 }
 
@@ -15,9 +21,8 @@ class HiddenCityApp extends StatelessWidget {
     return MaterialApp(
       title: 'Hidden City',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: const LoginScreen()
+      theme: ThemeData.dark(useMaterial3: true),
+      home: const AuthGate(),
     );
   }
 }
-G

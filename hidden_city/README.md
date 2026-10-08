@@ -314,3 +314,44 @@ For issues and questions, please open an issue in the repository.
 ---
 
 Built with ❤️ using Flutter
+
+
+## OpenStreetMap + Supabase map
+
+The Explore map uses OpenStreetMap tiles through `flutter_map` and loads approved Hidden City discoveries from the Supabase `approved_discoveries` view.
+
+### Run with Supabase
+
+Do not commit Supabase credentials. Pass them at build/run time:
+
+```bash
+flutter pub get
+
+flutter run \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+```
+
+The application also runs without these values. In that case the map opens without database-backed discovery markers, which keeps UI development possible without exposing credentials.
+
+The Supabase database must have the project's `schema.sql` applied. The map reads only from `approved_discoveries`, so pending and rejected posts are not displayed.
+
+### Architecture
+
+```text
+ExploreMapScreen
+      |
+      v
+DiscoveryRepository
+      |
+      v
+SupabaseService / SupabaseClient
+      |
+      v
+approved_discoveries view
+      |
+      v
+PostgreSQL posts + categories + profiles
+```
+
+The mobile client uses the public/publishable Supabase key only. Database access remains protected by Supabase Row Level Security.
