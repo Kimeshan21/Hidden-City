@@ -276,5 +276,6 @@ where p.status='approved';
 -- Security hardening applied after the initial schema deployment.
 -- These functions are used internally by triggers/RLS and should not be
 -- callable through the public REST RPC surface.
-revoke execute on function public.handle_new_user() from anon, authenticated;
-revoke execute on function public.is_admin() from anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;

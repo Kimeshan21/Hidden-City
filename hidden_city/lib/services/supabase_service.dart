@@ -5,9 +5,17 @@ import 'logger_service.dart';
 class SupabaseService {
   SupabaseService._();
 
-  static const url = String.fromEnvironment('SUPABASE_URL');
-  static const publishableKey =
-      String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  // The publishable key is safe for client applications. Do not put a
+  // Supabase service-role/secret key in the Flutter app.
+  static const url = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://cpovclrarxyodmncardz.supabase.co',
+  );
+
+  static const publishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: 'sb_publishable_rqqyfgBteAYYYWGykI75VA_CQUxobvp',
+  );
 
   static bool get isConfigured =>
       url.isNotEmpty && publishableKey.isNotEmpty;
