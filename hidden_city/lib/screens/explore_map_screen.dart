@@ -42,6 +42,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   String _selectedCategory = 'All';
   bool _isLoadingLocation = true;
   bool _isLoadingDiscoveries = true;
+  bool _mapReady = false;
   String? _discoveryError;
 
   @override
@@ -88,7 +89,9 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
         _isLoadingLocation = false;
       });
 
-      _mapController.move(location, 14.5);
+      if (_mapReady) {
+        _mapController.move(location, 14.5);
+      }
     } catch (_) {
       if (mounted) setState(() => _isLoadingLocation = false);
     }
@@ -152,11 +155,17 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
         children: [
           FlutterMap(
             mapController: _mapController,
-            options: const MapOptions(
+            options: MapOptions(
               initialCenter: _defaultCenter,
               initialZoom: 14.5,
               minZoom: 3,
               maxZoom: 19,
+              onMapReady: () {
+                _mapReady = true;
+                if (_currentLocation != _defaultCenter) {
+                  _mapController.move(_currentLocation, 14.5);
+                }
+              },
             ),
             children: [
               TileLayer(
