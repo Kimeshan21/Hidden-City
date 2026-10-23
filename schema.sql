@@ -144,12 +144,33 @@ insert into public.categories (name,description,icon_name) values
 on conflict (name) do nothing;
 
 create or replace function public.is_admin()
-returns boolean language sql stable security definer set search_path = public as $$
+returns boolean language sql stable security definer set search_path = public as $
   select exists (
     select 1 from public.profiles
     where id = auth.uid() and role = 'admin'
   );
-$$;
+$;
+
+-- Prevent a user from granting themselves administrative privileges by
+-- updating their own profile through the public API.
+create or replace function public.prevent_profile_role_escalation()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $
+begin
+  if new.role is distinct from old.role and not public.is_admin() then
+    raise exception 'Only administrators can change profile roles.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists profiles_prevent_role_escalation on public.profiles;
+create trigger profiles_prevent_role_escalation
+before update of role on public.profiles
+for each row execute function public.prevent_profile_role_escalation();
 
 alter table public.profiles enable row level security;
 alter table public.categories enable row level security;
@@ -190,7 +211,7 @@ drop policy if exists "Users update pending own posts" on public.posts;
 create policy "Users update pending own posts" on public.posts
 for update to authenticated
 using (user_id = auth.uid() and status = 'pending')
-with check (user_id = auth.uid());
+with check (user_id = auth.uid() and status = 'pending');
 
 drop policy if exists "Admins manage posts" on public.posts;
 create policy "Admins manage posts" on public.posts
@@ -271,6 +292,9 @@ from public.posts p
 left join public.categories c on c.id=p.category_id
 left join public.profiles pr on pr.id=p.user_id
 where p.status='approved';
+
+-- Ensure the view obeys the caller's underlying table RLS policies.
+alter view public.approved_discoveries set (security_invoker = true);
 
 
 -- Security hardening applied after the initial schema deployment.
