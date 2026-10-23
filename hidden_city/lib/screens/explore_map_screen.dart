@@ -22,6 +22,9 @@ class ExploreMapScreen extends StatefulWidget {
 }
 
 class _ExploreMapScreenState extends State<ExploreMapScreen> {
+  // Default viewport: Durban, KwaZulu-Natal, South Africa.
+  // Keep this as the opening map view; location permission must not
+  // unexpectedly move the user away from the requested city view.
   static const LatLng _defaultCenter = LatLng(-29.8587, 31.0218);
 
   static const List<String> _categories = [
@@ -89,9 +92,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
         _isLoadingLocation = false;
       });
 
-      if (_mapReady) {
-        _mapController.move(location, 14.5);
-      }
+      // The map stays centred on Durban by default. Users can tap the
+      // location button to move to their current position when desired.
     } catch (_) {
       if (mounted) setState(() => _isLoadingLocation = false);
     }
@@ -157,14 +159,11 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
             mapController: _mapController,
             options: MapOptions(
               initialCenter: _defaultCenter,
-              initialZoom: 14.5,
+              initialZoom: 12.5,
               minZoom: 3,
               maxZoom: 19,
               onMapReady: () {
                 _mapReady = true;
-                if (_currentLocation != _defaultCenter) {
-                  _mapController.move(_currentLocation, 14.5);
-                }
               },
             ),
             children: [
