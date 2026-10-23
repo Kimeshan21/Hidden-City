@@ -1,0 +1,21 @@
+# Flutter/Dart
+.dart_tool/
+.pub-cache/
+.pub/
+build/
+coverage/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
