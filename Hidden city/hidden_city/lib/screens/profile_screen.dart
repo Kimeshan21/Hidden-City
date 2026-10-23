@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import 'post_rules_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -74,6 +75,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     leading: Icon(Icons.verified_user_outlined),
                     title: Text('Account'),
                     subtitle: Text('Signed in with Hidden City authentication.'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.policy_outlined),
+                    title: const Text('Posting Rules & Regulations'),
+                    subtitle: const Text('Review what you can and cannot post.'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PostRulesScreen()),
+                    ),
                   ),
                 ],
               ),
