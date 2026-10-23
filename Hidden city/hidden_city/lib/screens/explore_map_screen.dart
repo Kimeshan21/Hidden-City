@@ -22,6 +22,9 @@ class ExploreMapScreen extends StatefulWidget {
 }
 
 class _ExploreMapScreenState extends State<ExploreMapScreen> {
+  // Default viewport: Durban, KwaZulu-Natal, South Africa.
+  // Keep this as the opening map view; location permission must not
+  // unexpectedly move the user away from the requested city view.
   static const LatLng _defaultCenter = LatLng(-29.8587, 31.0218);
 
   static const List<String> _categories = [
@@ -42,7 +45,6 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   String _selectedCategory = 'All';
   bool _isLoadingLocation = true;
   bool _isLoadingDiscoveries = true;
-  bool _mapReady = false;
   String? _discoveryError;
 
   @override
@@ -89,9 +91,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
         _isLoadingLocation = false;
       });
 
-      if (_mapReady) {
-        _mapController.move(location, 14.5);
-      }
+      // The map stays centred on Durban by default. Users can tap the
+      // location button to move to their current position when desired.
     } catch (_) {
       if (mounted) setState(() => _isLoadingLocation = false);
     }
@@ -157,15 +158,9 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
             mapController: _mapController,
             options: MapOptions(
               initialCenter: _defaultCenter,
-              initialZoom: 14.5,
+              initialZoom: 12.5,
               minZoom: 3,
               maxZoom: 19,
-              onMapReady: () {
-                _mapReady = true;
-                if (_currentLocation != _defaultCenter) {
-                  _mapController.move(_currentLocation, 14.5);
-                }
-              },
             ),
             children: [
               TileLayer(
@@ -182,7 +177,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.blueAccent.withValues(alpha: 0.25),
+                        color: Colors.blueAccent.withOpacity(0.25),
                         border: Border.all(
                           color: Colors.blueAccent,
                           width: 2,
@@ -227,16 +222,38 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.62),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withOpacity(0.16)),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.location_city, color: Colors.deepOrangeAccent, size: 18),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Durban, KwaZulu-Natal, South Africa',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: Colors.white.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.20),
+                            color: Colors.white.withOpacity(0.20),
                           ),
                         ),
                         child: TextField(
@@ -246,7 +263,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                           decoration: InputDecoration(
                             hintText: 'Search hidden spots, dining...',
                             hintStyle: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.60),
+                              color: Colors.white.withOpacity(0.60),
                             ),
                             prefixIcon: const Icon(
                               Icons.search,
@@ -287,7 +304,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                             onSelected: (_) {
                               setState(() => _selectedCategory = category);
                             },
-                            backgroundColor: Colors.black.withValues(alpha: 0.50),
+                            backgroundColor: Colors.black.withOpacity(0.50),
                             selectedColor: Colors.deepOrangeAccent,
                             checkmarkColor: Colors.white,
                             labelStyle: TextStyle(
@@ -301,7 +318,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                               side: BorderSide(
                                 color: selected
                                     ? Colors.transparent
-                                    : Colors.white.withValues(alpha: 0.20),
+                                    : Colors.white.withOpacity(0.20),
                               ),
                             ),
                           ),
@@ -405,7 +422,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       width: 90,
                       height: 90,
                       decoration: BoxDecoration(
-                        color: Colors.deepOrangeAccent.withValues(alpha: 0.15),
+                        color: Colors.deepOrangeAccent.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -518,7 +535,7 @@ class _DiscoveryMarker extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.deepOrangeAccent.withValues(alpha: 0.40),
+            color: Colors.deepOrangeAccent.withOpacity(0.40),
             blurRadius: 10,
             spreadRadius: 2,
           ),
