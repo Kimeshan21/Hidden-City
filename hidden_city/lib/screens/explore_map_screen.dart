@@ -45,7 +45,6 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   String _selectedCategory = 'All';
   bool _isLoadingLocation = true;
   bool _isLoadingDiscoveries = true;
-  bool _mapReady = false;
   String? _discoveryError;
 
   @override
@@ -162,9 +161,6 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               initialZoom: 12.5,
               minZoom: 3,
               maxZoom: 19,
-              onMapReady: () {
-                _mapReady = true;
-              },
             ),
             children: [
               TileLayer(
@@ -226,6 +222,28 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.62),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withOpacity(0.16)),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.location_city, color: Colors.deepOrangeAccent, size: 18),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Durban, KwaZulu-Natal, South Africa',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: BackdropFilter(
