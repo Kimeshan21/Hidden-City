@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/auth_service.dart';
+import '../theme/hidden_city_theme.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -70,12 +71,36 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.location_city, size: 72),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        gradient: HC.gradient,
+                        borderRadius: BorderRadius.circular(36),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(32),
+                        child: Image.asset(
+                          'assets/images/hidden_city_icon.png',
+                          width: 150,
+                          height: 150,
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 20),
-                  Text(
-                    'Hidden City',
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: 'Hidden ', style: TextStyle(color: HC.purpleDeep)),
+                        TextSpan(text: 'City', style: TextStyle(color: HC.orange)),
+                      ],
+                    ),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 8),
                   Text(

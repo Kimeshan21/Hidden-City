@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/discovery.dart';
+import '../theme/hidden_city_theme.dart';
 
 class DiscoveryCard extends StatelessWidget {
   const DiscoveryCard({
@@ -19,6 +20,8 @@ class DiscoveryCard extends StatelessWidget {
     final location = discovery.locationName ?? discovery.address;
     final date = DateFormat('d MMM, h:mm a').format(discovery.lastConfirmedAt.toLocal());
 
+    final accent = HC.accentFor(category);
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -33,10 +36,10 @@ class DiscoveryCard extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
+                    color: accent,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(_categoryIcon(category), color: Theme.of(context).colorScheme.onPrimaryContainer),
+                  child: Icon(_categoryIcon(category), color: Colors.white),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -45,11 +48,11 @@ class DiscoveryCard extends StatelessWidget {
                     children: [
                       Text(discovery.title, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 4),
-                      Text(category, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.primary)),
+                      Text(category, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w800)),
                     ],
                   ),
                 ),
-                if (showRecency) const Icon(Icons.schedule, size: 17),
+                if (showRecency) const Icon(Icons.schedule, size: 17, color: HC.amber),
               ],
             ),
             if (discovery.description.isNotEmpty) ...[
@@ -60,7 +63,7 @@ class DiscoveryCard extends StatelessWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(Icons.place_outlined, size: 17),
+                  const Icon(Icons.place_outlined, size: 17, color: HC.orange),
                   const SizedBox(width: 5),
                   Expanded(child: Text(location, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall)),
                 ],
@@ -69,7 +72,7 @@ class DiscoveryCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(Icons.update, size: 16),
+                const Icon(Icons.update, size: 16, color: HC.teal),
                 const SizedBox(width: 6),
                 Expanded(child: Text('Last confirmed $date', style: Theme.of(context).textTheme.bodySmall)),
                 if (discovery.authorName != null && discovery.authorName!.trim().isNotEmpty)
