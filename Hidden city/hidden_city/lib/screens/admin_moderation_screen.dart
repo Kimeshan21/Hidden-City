@@ -62,6 +62,21 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     );
     controller.dispose();
     if (note == null) return;
+    var adminAccessConfirmed = false;
+    if (approve) {
+      adminAccessConfirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Confirm pedestrian access'),
+          content: const Text('Have you independently checked that a person can reach the actual place using a clear, lawful pedestrian route, and that the entrance is not private, restricted, or hazardous? Map data alone cannot establish current safety.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Not confirmed')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Yes, verified')),
+          ],
+        ),
+      ) ?? false;
+      if (!adminAccessConfirmed) return;
+    }
     try {
       final userId = _client.auth.currentUser?.id;
       if (userId == null) throw Exception('Sign in again to moderate posts.');
@@ -70,6 +85,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
         'moderation_note': note.isEmpty ? null : note,
         'moderated_by': userId,
         'moderated_at': DateTime.now().toUtc().toIso8601String(),
+        if (approve) 'admin_pedestrian_access_confirmed': adminAccessConfirmed,
       }).eq('id', post['id'] as String).eq('status', 'pending');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(approve ? 'Post approved and published.' : 'Post rejected.')));
