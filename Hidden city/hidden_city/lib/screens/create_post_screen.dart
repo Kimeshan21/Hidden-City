@@ -93,13 +93,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     if (description.length < 30) {
       return 'Describe the place in at least 30 characters, including where it is.';
     }
-    final locationWords = [
-      ..._location.text.toLowerCase().split(RegExp(r'[^a-z0-9]+')),
-      ...(_detectedAddress ?? '').toLowerCase().split(RegExp(r'[^a-z0-9]+')),
-    ].where((word) => word.length >= 4).toSet();
-    if (locationWords.isNotEmpty &&
-        !locationWords.any((word) => description.toLowerCase().contains(word))) {
-      return 'Mention the place name or a street/area from the detected address in the description.';
+    final lowerDescription = description.toLowerCase();
+    final placeName = _location.text.trim().toLowerCase();
+    final addressPart = (_detectedAddress ?? '').split(',').first.trim().toLowerCase();
+    final mentionsPlace = placeName.isNotEmpty && lowerDescription.contains(placeName);
+    final mentionsAddress = addressPart.isNotEmpty && lowerDescription.contains(addressPart);
+    if (!mentionsPlace && !mentionsAddress) {
+      return 'Mention the place name or the street/address shown by the location detector.';
     }
     return null;
   }
