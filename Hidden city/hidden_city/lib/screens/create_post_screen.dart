@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/supabase_service.dart';
+import '../services/post_location_validator.dart';
 import 'post_rules_screen.dart';
 
 class CreatePostScreen extends StatefulWidget {
@@ -24,6 +25,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   File? _image;
   bool _submitting = false;
   bool _rulesAccepted = false;
+  bool _detectingLocation = false;
+  bool _pedestrianAccessDetected = false;
+  bool _pedestrianAccessConfirmed = false;
+  String? _detectedAddress;
+  String? _accessSummary;
+  final _locationValidator = PostLocationValidator();
 
   @override
   void initState() {
@@ -57,6 +64,46 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     if (mounted && accepted == true) setState(() => _rulesAccepted = true);
   }
 
+  Future<void> _detectLocation() async {
+    setState(() => _detectingLocation = true);
+    try {
+      final assessment = await _locationValidator.detectAndAssess();
+      if (!mounted) return;
+      setState(() {
+        _latitude.text = assessment.latitude.toStringAsFixed(7);
+        _longitude.text = assessment.longitude.toStringAsFixed(7);
+        _detectedAddress = assessment.address;
+        _pedestrianAccessDetected = assessment.pedestrianAccessDetected;
+        _accessSummary = assessment.accessSummary;
+        _pedestrianAccessConfirmed = false;
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Location detection failed: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _detectingLocation = false);
+    }
+  }
+
+  String? _validateDescription(String? value) {
+    final description = value?.trim() ?? '';
+    if (description.length < 30) {
+      return 'Describe the place in at least 30 characters, including where it is.';
+    }
+    final locationWords = [
+      ..._location.text.toLowerCase().split(RegExp(r'[^a-z0-9]+')),
+      ...(_detectedAddress ?? '').toLowerCase().split(RegExp(r'[^a-z0-9]+')),
+    ].where((word) => word.length >= 4).toSet();
+    if (locationWords.isNotEmpty &&
+        !locationWords.any((word) => description.toLowerCase().contains(word))) {
+      return 'Mention the place name or a street/area from the detected address in the description.';
+    }
+    return null;
+  }
+
   Future<void> _pickImage() async {
     final picked = await ImagePicker().pickImage(
       source: ImageSource.gallery,
@@ -83,6 +130,18 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       if (!_rulesAccepted) return;
     }
     if (!_formKey.currentState!.validate()) return;
+    if (_detectedAddress == null || _detectedAddress!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Detect the location first so the address can be validated.')),
+      );
+      return;
+    }
+    if (!_pedestrianAccessConfirmed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Confirm that you checked clear, safe pedestrian access at the real location.')),
+      );
+      return;
+    }
     if (_image == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please choose an image for your post.')),
@@ -105,6 +164,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         'title': _title.text.trim(),
         'description': _description.text.trim(),
         'location_name': _location.text.trim(),
+        'detected_address': _detectedAddress,
+        'pedestrian_access_detected': _pedestrianAccessDetected,
+        'pedestrian_access_confirmed': _pedestrianAccessConfirmed,
+        'location_validation_note': _accessSummary,
+        'location_validated_at': DateTime.now().toUtc().toIso8601String(),
         'latitude': double.parse(_latitude.text.trim()),
         'longitude': double.parse(_longitude.text.trim()),
         'status': 'pending',
@@ -141,7 +205,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       _location.clear();
       _latitude.clear();
       _longitude.clear();
-      setState(() => _image = null);
+      setState(() {
+        _image = null;
+        _detectedAddress = null;
+        _accessSummary = null;
+        _pedestrianAccessDetected = false;
+        _pedestrianAccessConfirmed = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Post submitted for review. It will appear after approval.')),
       );
@@ -210,7 +280,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               controller: _title,
               maxLength: 120,
               decoration: const InputDecoration(labelText: 'Post title', border: OutlineInputBorder()),
-              validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null,
+              validator: _validateDescription,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -227,6 +297,40 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               decoration: const InputDecoration(labelText: 'Place name / location', border: OutlineInputBorder()),
               validator: _required,
             ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: (_submitting || _detectingLocation) ? null : _detectLocation,
+              icon: _detectingLocation
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.my_location),
+              label: Text(_detectingLocation ? 'Detecting location…' : 'Detect and validate current location'),
+            ),
+            if (_detectedAddress != null) ...[
+              const SizedBox(height: 8),
+              Card(child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Detected address', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(_detectedAddress!),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Icon(_pedestrianAccessDetected ? Icons.directions_walk : Icons.warning_amber_rounded,
+                      color: _pedestrianAccessDetected ? Colors.green : Theme.of(context).colorScheme.error),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(_accessSummary ?? 'Pedestrian access has not been assessed.')),
+                  ]),
+                  const SizedBox(height: 8),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _pedestrianAccessConfirmed,
+                    onChanged: (value) => setState(() => _pedestrianAccessConfirmed = value ?? false),
+                    title: const Text('I checked the real-world route and entrance and confirm clear, safe pedestrian access.'),
+                    subtitle: const Text('Map data cannot guarantee that a path is safe or open right now. Administrators must review this before publication.'),
+                  ),
+                ]),
+              )),
+            ],
             const SizedBox(height: 12),
             TextFormField(
               controller: _latitude,
