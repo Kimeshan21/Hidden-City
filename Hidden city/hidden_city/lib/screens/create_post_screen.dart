@@ -334,6 +334,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _latitude,
+              readOnly: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
               decoration: const InputDecoration(labelText: 'Latitude', hintText: '-90 to 90', border: OutlineInputBorder()),
               validator: (v) => _coordinate(v, -90, 90),
@@ -341,6 +342,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _longitude,
+              readOnly: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
               decoration: const InputDecoration(labelText: 'Longitude', hintText: '-180 to 180', border: OutlineInputBorder()),
               validator: (v) => _coordinate(v, -180, 180),
