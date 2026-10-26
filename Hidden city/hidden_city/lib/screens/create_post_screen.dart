@@ -280,7 +280,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               controller: _title,
               maxLength: 120,
               decoration: const InputDecoration(labelText: 'Post title', border: OutlineInputBorder()),
-              validator: _validateDescription,
+              validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -288,8 +288,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               minLines: 3,
               maxLines: 6,
               maxLength: 5000,
-              decoration: const InputDecoration(labelText: 'Tell us about this place', border: OutlineInputBorder()),
-              validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null,
+              decoration: const InputDecoration(labelText: 'Tell us about this place and where it is located', border: OutlineInputBorder()),
+              validator: _validateDescription,
             ),
             const SizedBox(height: 12),
             TextFormField(
