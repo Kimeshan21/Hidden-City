@@ -16,11 +16,23 @@ class HC {
   static const brick = Color(0xFFC4501F);
   static const ink = Color(0xFF1A0A14);
 
+  // Login / hero gradient: fresh green into blue.
+  static const leaf = Color(0xFF2DBE6C);
+  static const lagoon = Color(0xFF1AA6A6);
+  static const sky = Color(0xFF2F80ED);
+
   /// Bright accents used to colour categories, chips and highlights.
   static const accents = [orange, teal, amber, green, purple];
 
   static Color accentFor(String key) =>
       accents[key.toLowerCase().hashCode.abs() % accents.length];
+
+  /// Green -> teal -> blue, used behind the login and register screens.
+  static const loginGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [leaf, lagoon, sky],
+  );
 
   /// Purple -> orange -> amber, as in the artwork's splashes.
   static const gradient = LinearGradient(
