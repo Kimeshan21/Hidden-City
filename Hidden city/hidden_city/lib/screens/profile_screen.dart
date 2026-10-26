@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/auth_service.dart';
 import 'post_rules_screen.dart';
+import 'admin_moderation_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -12,6 +14,25 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _signingOut = false;
+  bool _isAdmin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRole();
+  }
+
+  Future<void> _loadRole() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final profile = await Supabase.instance.client
+          .from('profiles').select('role').eq('id', user.id).maybeSingle();
+      if (mounted) setState(() => _isAdmin = profile?['role'] == 'admin');
+    } catch (_) {
+      // Database RLS remains authoritative if the role cannot be read.
+    }
+  }
 
   Future<void> _signOut() async {
     setState(() => _signingOut = true);
@@ -76,6 +97,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     title: Text('Account'),
                     subtitle: Text('Signed in with Hidden City authentication.'),
                   ),
+                  const Divider(height: 1),
+                  if (_isAdmin) ...[
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.admin_panel_settings_outlined),
+                      title: const Text('Administrator moderation'),
+                      subtitle: const Text('Review pending community posts before publication.'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const AdminModerationScreen()),
+                      ),
+                    ),
+                  ],
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.policy_outlined),
