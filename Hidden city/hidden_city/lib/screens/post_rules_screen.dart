@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/hc_gradient_background.dart';
+
 class PostRulesScreen extends StatelessWidget {
   const PostRulesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Posting Rules & Regulations')),
+  Widget build(BuildContext context) => HCSoftBackground(child: Scaffold(
+    backgroundColor: Colors.transparent,
+    appBar: AppBar(flexibleSpace: const HCBarBackground(), title: const Text('Posting Rules & Regulations')),
     body: ListView(padding: const EdgeInsets.all(20), children: const [
       Text('Help keep Hidden City useful, safe, and welcoming.', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
       SizedBox(height: 18),
@@ -19,7 +22,7 @@ class PostRulesScreen extends StatelessWidget {
       SizedBox(height: 20),
       Text('By submitting a post, you confirm that the content follows these rules and that you have the right to share it.', style: TextStyle(fontWeight: FontWeight.w600)),
     ]),
-  );
+  ));
 }
 
 class _Rule extends StatelessWidget {

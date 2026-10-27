@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../widgets/hc_gradient_background.dart';
 import 'post_rules_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -40,7 +41,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         : displayName;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Your Profile')),
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(flexibleSpace: const HCBarBackground(), title: const Text('Your Profile')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),

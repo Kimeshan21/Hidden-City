@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Hidden City palette, taken from the app icon and theme artwork.
 class HC {
@@ -21,6 +22,12 @@ class HC {
   static const lagoon = Color(0xFF1AA6A6);
   static const sky = Color(0xFF2F80ED);
 
+  // Deeper green / teal / blue for bars, so white text stays readable.
+  static const barGreen = Color(0xFF12A15B);
+  static const barTeal = Color(0xFF0F8F9A);
+  static const barBlue = Color(0xFF2368D8);
+  static const ocean = Color(0xFF0A7D8C);
+
   /// Bright accents used to colour categories, chips and highlights.
   static const accents = [orange, teal, amber, green, purple];
 
@@ -34,6 +41,20 @@ class HC {
     colors: [leaf, lagoon, sky],
   );
 
+  /// Strong green -> teal -> blue for the app bar and bottom navigation.
+  static const barGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [barGreen, barTeal, barBlue],
+  );
+
+  /// Soft mint -> sky page background so text and cards stay readable.
+  static const softGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFDDF7EA), Color(0xFFD3ECFB)],
+  );
+
   /// Purple -> orange -> amber, as in the artwork's splashes.
   static const gradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -45,26 +66,26 @@ class HC {
 ThemeData buildHiddenCityTheme() {
   const scheme = ColorScheme(
     brightness: Brightness.light,
-    primary: HC.purple,
-    onPrimary: HC.cream,
-    primaryContainer: HC.purpleLight,
-    onPrimaryContainer: HC.purpleDeep,
+    primary: HC.ocean,
+    onPrimary: Colors.white,
+    primaryContainer: Color(0xFFBFEBE3),
+    onPrimaryContainer: Color(0xFF053B44),
     secondary: HC.orange,
     onSecondary: Colors.white,
     secondaryContainer: HC.amber,
     onSecondaryContainer: HC.ink,
-    tertiary: HC.teal,
+    tertiary: HC.purple,
     onTertiary: Colors.white,
-    tertiaryContainer: Color(0xFFBFE6E2),
-    onTertiaryContainer: Color(0xFF00403E),
+    tertiaryContainer: HC.purpleLight,
+    onTertiaryContainer: HC.purpleDeep,
     error: Color(0xFFB3261E),
     onError: Colors.white,
-    surface: HC.cream,
+    surface: Color(0xFFF4FCF9),
     onSurface: HC.ink,
-    onSurfaceVariant: HC.purpleDeep,
-    surfaceContainerHighest: HC.creamDark,
-    outline: HC.brick,
-    outlineVariant: Color(0xFFE5C9A0),
+    onSurfaceVariant: Color(0xFF0B4A55),
+    surfaceContainerHighest: Color(0xFFD6F0E8),
+    outline: Color(0xFF5FB8B0),
+    outlineVariant: Color(0xFFBFE3DA),
     shadow: Colors.black,
     inverseSurface: HC.purpleDeep,
     onInverseSurface: HC.cream,
@@ -76,16 +97,17 @@ ThemeData buildHiddenCityTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: HC.cream,
+    scaffoldBackgroundColor: const Color(0xFFEAF8F3),
     appBarTheme: const AppBarTheme(
-      backgroundColor: HC.purpleDeep,
-      foregroundColor: HC.cream,
+      backgroundColor: HC.barTeal,
+      foregroundColor: Colors.white,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      iconTheme: IconThemeData(color: HC.amber),
+      iconTheme: IconThemeData(color: Colors.white),
       titleTextStyle: TextStyle(
-        color: HC.cream,
+        color: Colors.white,
         fontSize: 20,
         fontWeight: FontWeight.w800,
         letterSpacing: 0.3,
@@ -95,11 +117,11 @@ ThemeData buildHiddenCityTheme() {
       color: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 2,
-      shadowColor: Color(0x33C4501F),
+      shadowColor: Color(0x330F8F9A),
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: HC.amber, width: 1.5),
+        side: BorderSide(color: Color(0xFF8FD3C4), width: 1.5),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -119,14 +141,14 @@ ThemeData buildHiddenCityTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: HC.purple,
-        side: const BorderSide(color: HC.purple, width: 1.6),
+        foregroundColor: HC.ocean,
+        side: const BorderSide(color: HC.ocean, width: 1.6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: HC.teal,
+        foregroundColor: HC.ocean,
         textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ),
     ),
@@ -137,16 +159,16 @@ ThemeData buildHiddenCityTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      labelStyle: const TextStyle(color: HC.purple),
+      labelStyle: const TextStyle(color: HC.ocean),
       prefixIconColor: HC.teal,
-      suffixIconColor: HC.purple,
+      suffixIconColor: HC.ocean,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: HC.purpleLight, width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF8FD3C4), width: 1.5),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: HC.purpleLight, width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF8FD3C4), width: 1.5),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -154,24 +176,25 @@ ThemeData buildHiddenCityTheme() {
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
       indicatorColor: HC.amber,
-      elevation: 8,
+      elevation: 0,
       iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? HC.purpleDeep : HC.purple,
+            color: states.contains(WidgetState.selected) ? HC.purpleDeep : Colors.white,
           )),
       labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,
-            color: states.contains(WidgetState.selected) ? HC.orange : HC.purple,
+            color: Colors.white,
           )),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Colors.white,
       selectedColor: HC.orange,
-      side: const BorderSide(color: HC.purpleLight),
-      labelStyle: const TextStyle(color: HC.purpleDeep, fontWeight: FontWeight.w600),
+      side: const BorderSide(color: Color(0xFF8FD3C4)),
+      labelStyle: const TextStyle(color: Color(0xFF0B4A55), fontWeight: FontWeight.w600),
       secondaryLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
       checkmarkColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -183,10 +206,10 @@ ThemeData buildHiddenCityTheme() {
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
-    dividerTheme: const DividerThemeData(color: HC.creamDark),
+    dividerTheme: const DividerThemeData(color: Color(0xFFCDE9E1)),
     textTheme: Typography.blackMountainView.apply(
       bodyColor: HC.ink,
-      displayColor: HC.purpleDeep,
+      displayColor: Color(0xFF073B45),
     ),
   );
 }

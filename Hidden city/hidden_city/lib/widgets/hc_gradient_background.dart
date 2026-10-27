@@ -114,3 +114,33 @@ class HCFormCard extends StatelessWidget {
     );
   }
 }
+
+/// Soft mint-to-sky page background used behind the main app screens.
+class HCSoftBackground extends StatelessWidget {
+  const HCSoftBackground({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      decoration: const BoxDecoration(gradient: HC.softGradient),
+      child: child,
+    );
+  }
+}
+
+/// Green-to-blue gradient used as the AppBar background (flexibleSpace).
+class HCBarBackground extends StatelessWidget {
+  const HCBarBackground({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(gradient: HC.barGradient),
+      child: SizedBox.expand(),
+    );
+  }
+}

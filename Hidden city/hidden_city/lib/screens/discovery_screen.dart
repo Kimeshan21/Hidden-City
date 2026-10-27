@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/discovery.dart';
 import '../repositories/discovery_repository.dart';
 import '../services/supabase_service.dart';
+import '../widgets/hc_gradient_background.dart';
 import '../widgets/discovery_card.dart';
 
 class DiscoveryScreen extends StatefulWidget {
@@ -77,7 +78,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     final results = _filteredDiscoveries;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        flexibleSpace: const HCBarBackground(),
         title: const Text('Discover'),
         actions: [
           IconButton(
@@ -106,7 +109,6 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                     },
                     icon: const Icon(Icons.close),
                   ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                 ),
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/discovery.dart';
 import '../repositories/discovery_repository.dart';
 import '../services/supabase_service.dart';
+import '../widgets/hc_gradient_background.dart';
 import '../widgets/discovery_card.dart';
 
 class FeedScreen extends StatefulWidget {
@@ -56,7 +57,9 @@ class _FeedScreenState extends State<FeedScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        flexibleSpace: const HCBarBackground(),
         title: const Text('Local Feed'),
         actions: [
           IconButton(tooltip: 'Refresh feed', onPressed: _loading ? null : _loadFeed, icon: const Icon(Icons.refresh)),

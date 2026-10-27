@@ -5,6 +5,8 @@ import 'discovery_screen.dart';
 import 'feed_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
+import '../theme/hidden_city_theme.dart';
+import '../widgets/hc_gradient_background.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -27,8 +29,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
-      bottomNavigationBar: NavigationBar(
+      body: HCSoftBackground(
+        child: IndexedStack(index: _selectedIndex, children: _pages),
+      ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(gradient: HC.barGradient),
+        child: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
         destinations: const [
@@ -38,6 +44,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           NavigationDestination(icon: Icon(Icons.add_a_photo_outlined), selectedIcon: Icon(Icons.add_a_photo), label: 'Post'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
         ],
+        ),
       ),
     );
   }

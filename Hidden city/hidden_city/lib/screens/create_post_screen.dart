@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/supabase_service.dart';
+import '../widgets/hc_gradient_background.dart';
 import 'post_rules_screen.dart';
 
 class CreatePostScreen extends StatefulWidget {
@@ -108,7 +109,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Create a Post'), actions: [IconButton(
+    backgroundColor: Colors.transparent,
+    appBar: AppBar(flexibleSpace: const HCBarBackground(), title: const Text('Create a Post'), actions: [IconButton(
       tooltip: 'Posting rules', icon: const Icon(Icons.policy_outlined),
       onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PostRulesScreen())),
     )]),
@@ -118,15 +120,15 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       OutlinedButton.icon(onPressed: _submitting ? null : _pickImage, icon: const Icon(Icons.add_photo_alternate_outlined), label: Text(_image == null ? 'Choose an image' : 'Change image')),
       if (_image != null) ...[const SizedBox(height: 12), ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(_image!, height: 220, fit: BoxFit.cover))],
       const SizedBox(height: 16),
-      TextFormField(controller: _title, maxLength: 120, decoration: const InputDecoration(labelText: 'Post title', border: OutlineInputBorder()), validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null),
+      TextFormField(controller: _title, maxLength: 120, decoration: const InputDecoration(labelText: 'Post title'), validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null),
       const SizedBox(height: 12),
-      TextFormField(controller: _description, minLines: 3, maxLines: 6, maxLength: 5000, decoration: const InputDecoration(labelText: 'Tell us about this place', border: OutlineInputBorder()), validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null),
+      TextFormField(controller: _description, minLines: 3, maxLines: 6, maxLength: 5000, decoration: const InputDecoration(labelText: 'Tell us about this place'), validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null),
       const SizedBox(height: 12),
-      TextFormField(controller: _location, decoration: const InputDecoration(labelText: 'Place name / location', border: OutlineInputBorder()), validator: (v) => v == null || v.trim().isEmpty ? 'This field is required' : null),
+      TextFormField(controller: _location, decoration: const InputDecoration(labelText: 'Place name / location'), validator: (v) => v == null || v.trim().isEmpty ? 'This field is required' : null),
       const SizedBox(height: 12),
-      TextFormField(controller: _latitude, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: const InputDecoration(labelText: 'Latitude', hintText: '-90 to 90', border: OutlineInputBorder()), validator: (v) => _coordinate(v, -90, 90)),
+      TextFormField(controller: _latitude, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: const InputDecoration(labelText: 'Latitude', hintText: '-90 to 90'), validator: (v) => _coordinate(v, -90, 90)),
       const SizedBox(height: 12),
-      TextFormField(controller: _longitude, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: const InputDecoration(labelText: 'Longitude', hintText: '-180 to 180', border: OutlineInputBorder()), validator: (v) => _coordinate(v, -180, 180)),
+      TextFormField(controller: _longitude, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: const InputDecoration(labelText: 'Longitude', hintText: '-180 to 180'), validator: (v) => _coordinate(v, -180, 180)),
       const SizedBox(height: 12),
       TextButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PostRulesScreen())), icon: const Icon(Icons.policy_outlined), label: const Text('Read posting rules and regulations')),
       const SizedBox(height: 12),
