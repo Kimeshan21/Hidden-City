@@ -3,8 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/auth_service.dart';
 import '../services/supabase_service.dart';
-import 'explore_map_screen.dart';
 import 'login_screen.dart';
+import 'main_navigation_screen.dart';
 
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
@@ -25,7 +25,7 @@ class AuthGate extends StatelessWidget {
           return const LoginScreen();
         }
 
-        return const ExploreMapScreen();
+        return const MainNavigationScreen();
       },
     );
   }

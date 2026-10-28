@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'errors/error_handler.dart';
 import 'screens/auth_gate.dart';
 import 'services/supabase_service.dart';
+import 'theme/hidden_city_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +22,7 @@ class HiddenCityApp extends StatelessWidget {
     return MaterialApp(
       title: 'Hidden City',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true),
+      theme: buildHiddenCityTheme(),
       home: const AuthGate(),
     );
   }

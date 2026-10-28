@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import '../models/discovery.dart';
 import '../repositories/discovery_repository.dart';
 import '../services/supabase_service.dart';
+import '../theme/hidden_city_theme.dart';
 
 /// OpenStreetMap-powered Explore map.
 ///
@@ -22,6 +23,9 @@ class ExploreMapScreen extends StatefulWidget {
 }
 
 class _ExploreMapScreenState extends State<ExploreMapScreen> {
+  // Default viewport: Durban, KwaZulu-Natal, South Africa.
+  // Keep this as the opening map view; location permission must not
+  // unexpectedly move the user away from the requested city view.
   static const LatLng _defaultCenter = LatLng(-29.8587, 31.0218);
 
   static const List<String> _categories = [
@@ -42,7 +46,6 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   String _selectedCategory = 'All';
   bool _isLoadingLocation = true;
   bool _isLoadingDiscoveries = true;
-  bool _mapReady = false;
   String? _discoveryError;
 
   @override
@@ -89,9 +92,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
         _isLoadingLocation = false;
       });
 
-      if (_mapReady) {
-        _mapController.move(location, 14.5);
-      }
+      // The map stays centred on Durban by default. Users can tap the
+      // location button to move to their current position when desired.
     } catch (_) {
       if (mounted) setState(() => _isLoadingLocation = false);
     }
@@ -150,22 +152,16 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     final discoveries = _filteredDiscoveries;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: HC.cream,
       body: Stack(
         children: [
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
               initialCenter: _defaultCenter,
-              initialZoom: 14.5,
+              initialZoom: 12.5,
               minZoom: 3,
               maxZoom: 19,
-              onMapReady: () {
-                _mapReady = true;
-                if (_currentLocation != _defaultCenter) {
-                  _mapController.move(_currentLocation, 14.5);
-                }
-              },
             ),
             children: [
               TileLayer(
@@ -182,16 +178,16 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.blueAccent.withOpacity(0.25),
+                        color: HC.teal.withValues(alpha: 0.25),
                         border: Border.all(
-                          color: Colors.blueAccent,
+                          color: HC.teal,
                           width: 2,
                         ),
                       ),
                       child: const Center(
                         child: CircleAvatar(
                           radius: 8,
-                          backgroundColor: Colors.blueAccent,
+                          backgroundColor: HC.teal,
                         ),
                       ),
                     ),
@@ -203,7 +199,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       height: 52,
                       child: GestureDetector(
                         onTap: () => _showDiscoveryDetails(context, discovery),
-                        child: const _DiscoveryMarker(),
+                        child: _DiscoveryMarker(color: HC.accentFor(discovery.categoryName ?? 'Hidden gem')),
                       ),
                     ),
                   ),
@@ -227,16 +223,38 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: HC.purpleDeep.withValues(alpha: 0.90),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.location_city, color: HC.orange, size: 18),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Durban, KwaZulu-Natal, South Africa',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
+                          color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.20),
+                            color: Colors.white.withValues(alpha: 0.20),
                           ),
                         ),
                         child: TextField(
@@ -246,7 +264,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                           decoration: InputDecoration(
                             hintText: 'Search hidden spots, dining...',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.60),
+                              color: Colors.white.withValues(alpha: 0.60),
                             ),
                             prefixIcon: const Icon(
                               Icons.search,
@@ -287,8 +305,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                             onSelected: (_) {
                               setState(() => _selectedCategory = category);
                             },
-                            backgroundColor: Colors.black.withOpacity(0.50),
-                            selectedColor: Colors.deepOrangeAccent,
+                            backgroundColor: HC.purpleDeep.withValues(alpha: 0.85),
+                            selectedColor: HC.orange,
                             checkmarkColor: Colors.white,
                             labelStyle: TextStyle(
                               color: selected ? Colors.white : Colors.white70,
@@ -301,7 +319,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                               side: BorderSide(
                                 color: selected
                                     ? Colors.transparent
-                                    : Colors.white.withOpacity(0.20),
+                                    : Colors.white.withValues(alpha: 0.20),
                               ),
                             ),
                           ),
@@ -344,7 +362,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
             right: 16,
             bottom: 30,
             child: FloatingActionButton.small(
-              backgroundColor: const Color(0xFF1F1F1F),
+              backgroundColor: HC.purple,
               onPressed: _recenterMap,
               child: const Icon(Icons.my_location, color: Colors.white),
             ),
@@ -360,7 +378,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor:
-                      AlwaysStoppedAnimation<Color>(Colors.deepOrangeAccent),
+                      AlwaysStoppedAnimation<Color>(HC.orange),
                 ),
               ),
             ),
@@ -375,7 +393,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   ) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: HC.purpleDeep,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -405,12 +423,12 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       width: 90,
                       height: 90,
                       decoration: BoxDecoration(
-                        color: Colors.deepOrangeAccent.withOpacity(0.15),
+                        color: HC.orange.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
                         Icons.place,
-                        color: Colors.deepOrangeAccent,
+                        color: HC.orange,
                         size: 42,
                       ),
                     ),
@@ -448,7 +466,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                           Text(
                             _confirmationLabel(discovery.lastConfirmedAt),
                             style: const TextStyle(
-                              color: Colors.tealAccent,
+                              color: HC.amber,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -473,7 +491,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.deepOrangeAccent,
+                      backgroundColor: HC.orange,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -508,17 +526,19 @@ String _confirmationLabel(DateTime confirmedAt) {
 }
 
 class _DiscoveryMarker extends StatelessWidget {
-  const _DiscoveryMarker();
+  const _DiscoveryMarker({this.color = HC.orange});
+
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.deepOrangeAccent,
+        color: color,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.deepOrangeAccent.withOpacity(0.40),
+            color: color.withValues(alpha: 0.40),
             blurRadius: 10,
             spreadRadius: 2,
           ),
