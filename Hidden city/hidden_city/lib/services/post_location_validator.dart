@@ -24,7 +24,7 @@ class PostLocationValidator {
       throw Exception('Location permission is required to detect this place.');
     }
     final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      desiredAccuracy: LocationAccuracy.high,
     ).timeout(const Duration(seconds: 20));
     final address = await _reverseGeocode(position.latitude, position.longitude);
     final access = await _checkPedestrianInfrastructure(position.latitude, position.longitude);
