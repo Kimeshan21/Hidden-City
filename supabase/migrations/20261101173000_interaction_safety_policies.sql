@@ -30,7 +30,7 @@ using (
   exists (
     select 1 from public.posts p
     where p.id = interactions.post_id
-      and (p.status = 'approved' or p.user_id = auth.uid() or public.is_admin())
+      and (p.status = 'approved' or p.user_id = auth.uid() or private.is_admin())
   )
 );
 
