@@ -1,4 +1,25 @@
 -- Hidden City user verification and safety controls.
+-- Use the non-exposed admin helper rather than exposing a callable
+-- private.is_admin() RPC to clients.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated, service_role;
+
+create or replace function private.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  );
+$;
+revoke all on function private.is_admin() from public, anon;
+grant execute on function private.is_admin() to authenticated, service_role;
+
 -- Apply after the existing post-validation migrations.
 -- Enable email confirmations in Supabase Auth settings as well.
 -- Email confirmation means inbox control, not verified real-world identity.
@@ -32,7 +53,7 @@ alter table public.profiles add constraint profiles_account_status_valid
 create or replace function public.guard_profile_security_fields()
 returns trigger language plpgsql security invoker set search_path = public as $$
 begin
-  if not public.is_admin() then
+  if not private.is_admin() then
     if new.role is distinct from old.role then
       raise exception 'Only administrators can change profile roles.';
     end if;
@@ -95,11 +116,11 @@ for insert to authenticated with check (reporter_id = auth.uid() and reported_us
 
 drop policy if exists "Reporters and admins read user reports" on public.user_reports;
 create policy "Reporters and admins read user reports" on public.user_reports
-for select to authenticated using (reporter_id = auth.uid() or public.is_admin());
+for select to authenticated using (reporter_id = auth.uid() or private.is_admin());
 
 drop policy if exists "Admins manage user reports" on public.user_reports;
 create policy "Admins manage user reports" on public.user_reports
-for update to authenticated using (public.is_admin()) with check (public.is_admin());
+for update to authenticated using (private.is_admin()) with check (private.is_admin());
 
 create table if not exists public.user_blocks (
   blocker_id uuid not null references public.profiles(id) on delete cascade,
