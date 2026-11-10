@@ -91,6 +91,35 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
     }
   }
 
+  Future<void> _resolvePinAddress(LatLng point) async {
+    setState(() {
+      _selected = point;
+      _selectedAddress = null;
+      _selectedName = null;
+    });
+    try {
+      final uri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+        'format': 'jsonv2', 'lat': point.latitude.toString(),
+        'lon': point.longitude.toString(), 'zoom': '18',
+      });
+      final response = await http.get(uri, headers: {'User-Agent': _userAgent})
+          .timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200) throw Exception('Address lookup failed.');
+      final row = jsonDecode(response.body) as Map<String, dynamic>;
+      final address = (row['display_name'] as String?)?.trim();
+      if (!mounted) return;
+      if (address == null || address.isEmpty) throw Exception('No address found for this pin.');
+      setState(() {
+        _selectedAddress = address;
+        _selectedName = address.split(',').first.trim();
+      });
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not resolve this pin: $error')),
+      );
+    }
+  }
+
   void _selectResult(_PlaceResult result) {
     setState(() {
       _selected = result.point;
