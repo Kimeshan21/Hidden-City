@@ -9,6 +9,10 @@ class HC {
   static const creamDark = Color(0xFFF6E2BF);
   static const purple = Color(0xFF6A2C91);
   static const purpleDeep = Color(0xFF2B0D3E);
+
+  /// Light lilac purple for the search area, filter chips and bottom bar.
+  static const lilac = Color(0xFFA982CA);
+  static const lilacLight = Color(0xFFB997D8);
   static const purpleLight = Color(0xFFC9A6E4);
   static const orange = Color(0xFFE8531B);
   static const amber = Color(0xFFF5A623);
@@ -27,6 +31,13 @@ class HC {
   static const barTeal = Color(0xFF0F8F9A);
   static const barBlue = Color(0xFF2368D8);
   static const ocean = Color(0xFF0A7D8C);
+
+  /// Text typed into form fields: larger and darker for readability.
+  static const fieldText = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    color: Color(0xFF0B2F3A),
+  );
 
   /// Bright accents used to colour categories, chips and highlights.
   static const accents = [orange, teal, amber, green, purple];
@@ -159,16 +170,27 @@ ThemeData buildHiddenCityTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      labelStyle: const TextStyle(color: HC.ocean),
+      labelStyle: const TextStyle(
+        color: Color(0xFF0B4A55),
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+      ),
+      floatingLabelStyle: const TextStyle(
+        color: HC.ocean,
+        fontSize: 17,
+        fontWeight: FontWeight.w800,
+      ),
+      hintStyle: const TextStyle(color: Color(0xFF4A6B73), fontSize: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       prefixIconColor: HC.teal,
       suffixIconColor: HC.ocean,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF8FD3C4), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF4FB3A6), width: 1.8),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF8FD3C4), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF4FB3A6), width: 1.8),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -185,8 +207,8 @@ ThemeData buildHiddenCityTheme() {
             color: states.contains(WidgetState.selected) ? HC.purpleDeep : Colors.white,
           )),
       labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-            fontSize: 12,
-            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,
+            fontSize: 13,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
             color: Colors.white,
           )),
     ),
@@ -198,6 +220,19 @@ ThemeData buildHiddenCityTheme() {
       secondaryLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
       checkmarkColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: HC.ocean,
+      titleTextStyle: TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        color: HC.ink,
+      ),
+      subtitleTextStyle: TextStyle(
+        fontSize: 15,
+        height: 1.3,
+        color: Color(0xFF2B4F58),
+      ),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: HC.orange),
     snackBarTheme: SnackBarThemeData(
