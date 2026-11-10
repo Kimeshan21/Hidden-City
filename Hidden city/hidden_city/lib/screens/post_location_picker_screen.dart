@@ -239,7 +239,7 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
             const SizedBox(height: 8),
             FilledButton.icon(
               onPressed: _selectedAddress == null ? null : _confirmPin,
-              icon: const Icon(Icons.check_location_alt),
+              icon: const Icon(Icons.location_on),
               label: const Text('Use this location'),
             ),
           ]),
