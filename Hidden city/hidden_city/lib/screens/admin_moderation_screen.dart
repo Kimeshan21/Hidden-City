@@ -61,7 +61,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
       ),
     );
     controller.dispose();
-    if (note == null) return;
+    if (!mounted || note == null) return;
     var adminAccessConfirmed = false;
     if (approve) {
       adminAccessConfirmed = await showDialog<bool>(
@@ -75,7 +75,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
           ],
         ),
       ) ?? false;
-      if (!adminAccessConfirmed) return;
+      if (!mounted || !adminAccessConfirmed) return;
     }
     try {
       final userId = _client.auth.currentUser?.id;
