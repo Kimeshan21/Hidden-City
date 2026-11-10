@@ -203,8 +203,8 @@ ThemeData buildHiddenCityTheme() {
             color: states.contains(WidgetState.selected) ? HC.purpleDeep : Colors.white,
           )),
       labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-            fontSize: 12,
-            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,
+            fontSize: 13,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
             color: Colors.white,
           )),
     ),
