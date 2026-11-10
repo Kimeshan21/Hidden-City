@@ -178,7 +178,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: HC.teal.withOpacity(0.25),
+                        color: HC.teal.withValues(alpha: 0.25),
                         border: Border.all(
                           color: HC.teal,
                           width: 2,
@@ -230,7 +230,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                     decoration: BoxDecoration(
                       color: HC.lilac,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withOpacity(0.16)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
                     ),
                     child: const Row(
                       children: [
@@ -254,7 +254,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                           color: HC.lilacLight,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.40),
+                            color: Colors.white.withValues(alpha: 0.40),
                           ),
                         ),
                         child: TextField(
@@ -264,7 +264,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                           decoration: InputDecoration(
                             hintText: 'Search hidden spots, dining...',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.92),
+                              color: Colors.white.withValues(alpha: 0.92),
                             ),
                             prefixIcon: const Icon(
                               Icons.search,
@@ -319,7 +319,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                               side: BorderSide(
                                 color: selected
                                     ? Colors.transparent
-                                    : Colors.white.withOpacity(0.40),
+                                    : Colors.white.withValues(alpha: 0.40),
                               ),
                             ),
                           ),
@@ -423,7 +423,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       width: 90,
                       height: 90,
                       decoration: BoxDecoration(
-                        color: HC.orange.withOpacity(0.15),
+                        color: HC.orange.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -538,7 +538,7 @@ class _DiscoveryMarker extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.40),
+            color: color.withValues(alpha: 0.40),
             blurRadius: 10,
             spreadRadius: 2,
           ),
