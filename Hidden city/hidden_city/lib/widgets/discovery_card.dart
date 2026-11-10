@@ -76,7 +76,7 @@ class DiscoveryCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(child: Text('Last confirmed $date', style: Theme.of(context).textTheme.bodySmall)),
                 if (discovery.authorName != null && discovery.authorName!.trim().isNotEmpty)
-                  Text('by ${discovery.authorName!}, style: Theme.of(context).textTheme.bodySmall),
+                  Text('by ${discovery.authorName!}', style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ],
