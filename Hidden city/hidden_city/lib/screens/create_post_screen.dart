@@ -150,7 +150,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Future<void> _submit() async {
     if (!_rulesAccepted) {
       await _showRules();
-      if (!_rulesAccepted) return;
+      if (!mounted || !_rulesAccepted) return;
     }
     if (!_formKey.currentState!.validate()) return;
     if (_detectedAddress == null || _detectedAddress!.isEmpty) {
