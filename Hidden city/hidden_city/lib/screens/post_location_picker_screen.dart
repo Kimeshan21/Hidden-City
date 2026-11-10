@@ -83,9 +83,11 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
         );
       }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Search failed: $error')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Search failed: $error')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -114,9 +116,11 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
         _selectedName = address.split(',').first.trim();
       });
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not resolve this pin: $error')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not resolve this pin: $error')),
+        );
+      }
     }
   }
 
