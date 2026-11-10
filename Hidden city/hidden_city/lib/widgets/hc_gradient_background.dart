@@ -19,17 +19,17 @@ class HCGradientBackground extends StatelessWidget {
           Positioned(
             top: -70,
             right: -50,
-            child: _Splash(color: HC.amber.withOpacity(0.45), size: 220),
+            child: _Splash(color: HC.amber.withValues(alpha: 0.45), size: 220),
           ),
           Positioned(
             bottom: 120,
             left: -80,
-            child: _Splash(color: HC.purple.withOpacity(0.30), size: 230),
+            child: _Splash(color: HC.purple.withValues(alpha: 0.30), size: 230),
           ),
           Positioned(
             bottom: -60,
             right: -30,
-            child: _Splash(color: HC.orange.withOpacity(0.35), size: 190),
+            child: _Splash(color: HC.orange.withValues(alpha: 0.35), size: 190),
           ),
           child,
         ],
@@ -99,7 +99,7 @@ class HCFormCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.96),
+        color: Colors.white.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: HC.amber, width: 2),
         boxShadow: const [
