@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../widgets/hc_gradient_background.dart';
 import 'post_rules_screen.dart';
+import 'admin_moderation_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -13,6 +15,22 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _signingOut = false;
+  bool _loadingRole = true;
+  String _role = 'user';
+  bool _isVerified = false;
+
+  @override
+  void initState() { super.initState(); _loadProfileFlags(); }
+
+  Future<void> _loadProfileFlags() async {
+    final user = AuthService.currentUser;
+    if (user == null) return;
+    try {
+      final row = await Supabase.instance.client.from('profiles').select('role,is_verified').eq('id', user.id).maybeSingle();
+      if (!mounted) return;
+      setState(() { _role = row?['role'] as String? ?? 'user'; _isVerified = row?['is_verified'] == true; _loadingRole = false; });
+    } catch (_) { if (mounted) setState(() => _loadingRole = false); }
+  }
 
   Future<void> _signOut() async {
     setState(() => _signingOut = true);
@@ -56,7 +74,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(name, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(child: Text(name, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall)),
+              if (_isVerified) ...[const SizedBox(width: 6), const Icon(Icons.verified, color: Colors.lightBlue, size: 22)],
+            ]),
             if (username != null && username.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text('@$username', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -91,6 +112,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
+            if (!_loadingRole && _role == 'admin') ...[
+              const SizedBox(height: 12),
+              Card(child: ListTile(
+                leading: const Icon(Icons.admin_panel_settings_outlined),
+                title: const Text('Administrator moderation'),
+                subtitle: const Text('Review, approve or reject submitted discoveries.'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminModerationScreen())),
+              )),
+            ],
             const SizedBox(height: 24),
             FilledButton.tonalIcon(
               onPressed: _signingOut ? null : _signOut,

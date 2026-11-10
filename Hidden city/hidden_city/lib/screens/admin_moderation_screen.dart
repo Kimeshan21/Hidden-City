@@ -22,7 +22,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       final rows = await _client.from('posts').select(
-        'id,title,description,location_name,detected_address,latitude,longitude,'
+        'id,user_id,title,description,location_name,detected_address,latitude,longitude,'
         'pedestrian_access_detected,pedestrian_access_confirmed,created_at',
       ).eq('status', 'pending').order('created_at');
       if (!mounted) return;
@@ -108,12 +108,17 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
         padding: const EdgeInsets.all(12), itemCount: _posts.length,
         itemBuilder: (context, index) {
           final post = _posts[index];
+          final isOwnPost = post['user_id'] == _client.auth.currentUser?.id;
           final detected = post['pedestrian_access_detected'] == true;
           final confirmed = post['pedestrian_access_confirmed'] == true;
           return Card(margin: const EdgeInsets.only(bottom: 12), child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${post['title'] ?? 'Untitled'}', style: Theme.of(context).textTheme.titleLarge),
+              if (isOwnPost) ...[
+                const SizedBox(height: 6),
+                const Text('Your own submission • another administrator must review this post.', style: TextStyle(color: Colors.orange)),
+              ],
               const SizedBox(height: 6),
               Text('${post['location_name'] ?? 'Location missing'}'),
               Text('${post['detected_address'] ?? 'Address not detected'}'),
@@ -123,7 +128,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
               Text('Pedestrian infrastructure detected: ${detected ? 'yes' : 'no'}'),
               Text('Submitter checked real-world access: ${confirmed ? 'yes' : 'no'}'),
               const SizedBox(height: 12),
-              Wrap(spacing: 8, children: [
+              if (!isOwnPost) Wrap(spacing: 8, children: [
                 FilledButton.icon(onPressed: () => _moderate(post, true), icon: const Icon(Icons.check_circle_outline), label: const Text('Approve')),
                 OutlinedButton.icon(onPressed: () => _moderate(post, false), icon: const Icon(Icons.block_outlined), label: const Text('Reject')),
               ]),
