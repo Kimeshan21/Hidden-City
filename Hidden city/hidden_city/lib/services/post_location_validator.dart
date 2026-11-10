@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
-/// GPS + OpenStreetMap screening. Map data is only a signal; administrators
-/// must still independently review real-world access before publication.
+/// OpenStreetMap screening for a user-selected place. Map data is only a
+/// signal; administrators must still independently review real-world access.
 class LocationAssessment {
   const LocationAssessment({required this.latitude, required this.longitude, required this.address, required this.pedestrianAccessDetected, required this.accessSummary});
   final double latitude;
@@ -16,20 +15,19 @@ class LocationAssessment {
 class PostLocationValidator {
   static const _userAgent = 'HiddenCity/1.0 (community discovery app)';
 
-  Future<LocationAssessment> detectAndAssess() async {
-    if (!await Geolocator.isLocationServiceEnabled()) throw Exception('Turn on location services and try again.');
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      throw Exception('Location permission is required to detect this place.');
-    }
-    final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    ).timeout(const Duration(seconds: 20));
-    final address = await _reverseGeocode(position.latitude, position.longitude);
-    final access = await _checkPedestrianInfrastructure(position.latitude, position.longitude);
+  Future<LocationAssessment> assessSelectedLocation(
+    double latitude,
+    double longitude, {
+    String? address,
+  }) async {
+    final resolvedAddress = address?.trim().isNotEmpty == true
+        ? address!.trim()
+        : await _reverseGeocode(latitude, longitude);
+    final access = await _checkPedestrianInfrastructure(latitude, longitude);
     return LocationAssessment(
-      latitude: position.latitude, longitude: position.longitude, address: address,
+      latitude: latitude,
+      longitude: longitude,
+      address: resolvedAddress,
       pedestrianAccessDetected: access,
       accessSummary: access
         ? 'OpenStreetMap shows pedestrian infrastructure nearby. Check the actual route and conditions before submitting.'
@@ -46,7 +44,7 @@ class PostLocationValidator {
     if (response.statusCode != 200) throw Exception('Could not identify the address for this location.');
     final data = jsonDecode(response.body) as Map<String, dynamic>;
     final result = (data['display_name'] as String?)?.trim();
-    if (result == null || result.isEmpty) throw Exception('No address was found. Move closer to the place and retry.');
+    if (result == null || result.isEmpty) throw Exception('No address was found for this location.');
     return result;
   }
 
