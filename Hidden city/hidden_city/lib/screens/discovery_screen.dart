@@ -138,7 +138,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                               child: ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                                 itemCount: results.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                                separatorBuilder: (_, _) => const SizedBox(height: 12),
                                 itemBuilder: (context, index) => DiscoveryCard(discovery: results[index]),
                               ),
                             ),
