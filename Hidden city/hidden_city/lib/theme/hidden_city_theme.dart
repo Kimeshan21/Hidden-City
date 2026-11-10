@@ -217,6 +217,19 @@ ThemeData buildHiddenCityTheme() {
       checkmarkColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: HC.ocean,
+      titleTextStyle: TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        color: HC.ink,
+      ),
+      subtitleTextStyle: TextStyle(
+        fontSize: 15,
+        height: 1.3,
+        color: Color(0xFF2B4F58),
+      ),
+    ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: HC.orange),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: HC.purpleDeep,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../theme/hidden_city_theme.dart';
 import '../widgets/hc_gradient_background.dart';
 import 'post_rules_screen.dart';
 
@@ -56,13 +57,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(name, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+            Text(name, textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Color(0xFF073B45))),
             if (username != null && username.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('@$username', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              Text('@$username', textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: HC.ocean)),
             ],
             const SizedBox(height: 8),
-            Text(email, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+            Text(email, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFF2B4F58))),
             const SizedBox(height: 28),
             Card(
               child: Column(
