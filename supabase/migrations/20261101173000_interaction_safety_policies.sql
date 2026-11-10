@@ -63,3 +63,9 @@ drop policy if exists "Users block other accounts" on public.user_blocks;
 create policy "Signed-in users block other accounts"
 on public.user_blocks for insert to authenticated
 with check (blocker_id = auth.uid() and blocked_id <> auth.uid());
+
+-- Explicit table privileges are required in addition to RLS policies.
+-- Supabase no longer automatically exposes newly created public tables.
+revoke all on table public.user_reports, public.user_blocks from anon;
+grant select, insert, update on table public.user_reports to authenticated;
+grant select, insert, delete on table public.user_blocks to authenticated;
