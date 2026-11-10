@@ -53,7 +53,7 @@ alter table public.profiles add constraint profiles_account_status_valid
 create or replace function public.guard_profile_security_fields()
 returns trigger language plpgsql security invoker set search_path = public as $$
 begin
-  if not private.is_admin() then
+  if current_user not in ('postgres', 'service_role') and not private.is_admin() then
     if new.role is distinct from old.role then
       raise exception 'Only administrators can change profile roles.';
     end if;
