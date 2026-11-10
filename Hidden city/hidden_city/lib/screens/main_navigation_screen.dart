@@ -47,7 +47,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 decoration: BoxDecoration(
                   color: HC.lilac,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withOpacity(0.20)),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
                 ),
                 child: NavigationBar(
         height: 68,
