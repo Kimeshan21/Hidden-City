@@ -206,14 +206,7 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
               initialCenter: _selected,
               initialZoom: 13,
               onMapReady: () => _mapReady = true,
-              onTap: (_, point) {
-                setState(() {
-                  _selected = point;
-                  // A manual pin move is deliberately not address-confirmed.
-                  _selectedAddress = null;
-                  _selectedName = null;
-                });
-              },
+              onTap: (_, point) => _resolvePinAddress(point),
             ),
             children: [
               TileLayer(
