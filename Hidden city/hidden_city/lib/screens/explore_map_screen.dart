@@ -228,7 +228,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     decoration: BoxDecoration(
-                      color: HC.purpleDeep.withOpacity(0.90),
+                      color: HC.lilac,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.white.withOpacity(0.16)),
                     ),
@@ -251,10 +251,10 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
+                          color: HC.lilacLight,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.20),
+                            color: Colors.white.withOpacity(0.40),
                           ),
                         ),
                         child: TextField(
@@ -264,11 +264,11 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                           decoration: InputDecoration(
                             hintText: 'Search hidden spots, dining...',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.60),
+                              color: Colors.white.withOpacity(0.92),
                             ),
                             prefixIcon: const Icon(
                               Icons.search,
-                              color: Colors.white70,
+                              color: Colors.white,
                             ),
                             suffixIcon: _searchController.text.isEmpty
                                 ? null
@@ -305,21 +305,21 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                             onSelected: (_) {
                               setState(() => _selectedCategory = category);
                             },
-                            backgroundColor: HC.purpleDeep.withOpacity(0.85),
+                            backgroundColor: HC.lilac,
                             selectedColor: HC.orange,
                             checkmarkColor: Colors.white,
                             labelStyle: TextStyle(
-                              color: selected ? Colors.white : Colors.white70,
+                              color: Colors.white,
                               fontWeight: selected
                                   ? FontWeight.bold
-                                  : FontWeight.normal,
+                                  : FontWeight.w600,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
                               side: BorderSide(
                                 color: selected
                                     ? Colors.transparent
-                                    : Colors.white.withOpacity(0.20),
+                                    : Colors.white.withOpacity(0.40),
                               ),
                             ),
                           ),

@@ -9,6 +9,10 @@ class HC {
   static const creamDark = Color(0xFFF6E2BF);
   static const purple = Color(0xFF6A2C91);
   static const purpleDeep = Color(0xFF2B0D3E);
+
+  /// Light lilac purple for the search area, filter chips and bottom bar.
+  static const lilac = Color(0xFFA982CA);
+  static const lilacLight = Color(0xFFB997D8);
   static const purpleLight = Color(0xFFC9A6E4);
   static const orange = Color(0xFFE8531B);
   static const amber = Color(0xFFF5A623);
