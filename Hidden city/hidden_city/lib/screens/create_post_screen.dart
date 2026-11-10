@@ -80,6 +80,18 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       _pedestrianAccessConfirmed = false;
       _validatingLocation = true;
     });
+
+    // Add the selected place/address to the description as a helpful starter.
+    // Keep existing user text intact when they change the pin or search again.
+    final descriptionText = _description.text.trim();
+    final addressLine = 'Location: ${selected.address}';
+    if (descriptionText.isEmpty) {
+      _description.text = '$addressLine\n\n';
+      _description.selection = TextSelection.collapsed(offset: _description.text.length);
+    } else if (!descriptionText.toLowerCase().contains(selected.address.toLowerCase())) {
+      _description.text = '$descriptionText\n\n$addressLine';
+      _description.selection = TextSelection.collapsed(offset: _description.text.length);
+    }
     try {
       final assessment = await _locationValidator.assessSelectedLocation(
         selected.latitude, selected.longitude, address: selected.address,
@@ -108,16 +120,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   String? _validateDescription(String? value) {
     final description = value?.trim() ?? '';
     if (description.length < 30) {
-      return 'Describe the place in at least 30 characters, including where it is.';
+      return 'Describe the place in at least 30 characters.';
     }
-    final lowerDescription = description.toLowerCase();
-    final placeName = _location.text.trim().toLowerCase();
-    final addressPart = (_detectedAddress ?? '').split(',').first.trim().toLowerCase();
-    final mentionsPlace = placeName.isNotEmpty && lowerDescription.contains(placeName);
-    final mentionsAddress = addressPart.isNotEmpty && lowerDescription.contains(addressPart);
-    if (!mentionsPlace && !mentionsAddress) {
-      return 'Mention the place name or the street/address shown for the selected location.';
-    }
+    // The selected address is inserted automatically; no need to make users
+    // repeat it in their own prose.
     return null;
   }
 
