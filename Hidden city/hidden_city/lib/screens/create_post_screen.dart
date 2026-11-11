@@ -8,6 +8,7 @@ import '../services/supabase_service.dart';
 import '../services/post_location_validator.dart';
 import 'post_location_picker_screen.dart';
 import 'post_rules_screen.dart';
+import '../widgets/hc_gradient_background.dart';
 
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({super.key});
@@ -273,7 +274,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
     appBar: AppBar(
+      flexibleSpace: const HCBarBackground(),
       title: const Text('Create a Post'),
       actions: [IconButton(
         tooltip: 'Posting rules',
@@ -308,7 +311,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             TextFormField(
               controller: _title,
               maxLength: 120,
-              decoration: const InputDecoration(labelText: 'Post title', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Post title'),
               validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null,
             ),
             const SizedBox(height: 12),
@@ -317,13 +320,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               minLines: 3,
               maxLines: 6,
               maxLength: 5000,
-              decoration: const InputDecoration(labelText: 'Tell us about this place and where it is located', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Tell us about this place and where it is located'),
               validator: _validateDescription,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _location,
-              decoration: const InputDecoration(labelText: 'Place name / location', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Place name / location'),
               validator: _required,
             ),
             const SizedBox(height: 12),
@@ -364,14 +367,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             TextFormField(
               controller: _latitude,
               readOnly: true,
-              decoration: const InputDecoration(labelText: 'Selected latitude', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Selected latitude'),
               validator: (v) => _coordinate(v, -90, 90),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _longitude,
               readOnly: true,
-              decoration: const InputDecoration(labelText: 'Selected longitude', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Selected longitude'),
               validator: (v) => _coordinate(v, -180, 180),
             ),
             const SizedBox(height: 12),
