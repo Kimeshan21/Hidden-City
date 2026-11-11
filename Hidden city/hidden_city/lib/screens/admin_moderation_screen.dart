@@ -40,30 +40,11 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
   }
 
   Future<void> _moderate(Map<String, dynamic> post, bool approve) async {
-    final controller = TextEditingController();
     final note = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(approve ? 'Approve post?' : 'Reject post?'),
-        content: TextField(controller: controller, minLines: 2, maxLines: 4,
-          decoration: InputDecoration(
-            labelText: approve ? 'Review note (optional)' : 'Reason for rejection (required)',
-            border: const OutlineInputBorder(),
-          )),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          FilledButton(onPressed: () {
-            final value = controller.text.trim();
-            if (!approve && value.length < 5) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Provide a rejection reason of at least 5 characters.')));
-              return;
-            }
-            Navigator.pop(dialogContext, value);
-          }, child: Text(approve ? 'Approve' : 'Reject')),
-        ],
-      ),
+      barrierDismissible: false,
+      builder: (_) => _ModerationNoteDialog(approve: approve),
     );
-    controller.dispose();
     if (!mounted || note == null) return;
     var adminAccessConfirmed = false;
     if (approve) {
@@ -142,3 +123,70 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
       ),
   );
 }
+
+
+/// Owns its text controller for the full lifetime of the dialog route.
+/// This avoids disposing a controller while the closing transition still
+/// has the dialog's TextField mounted.
+class _ModerationNoteDialog extends StatefulWidget {
+  const _ModerationNoteDialog({required this.approve});
+
+  final bool approve;
+
+  @override
+  State<_ModerationNoteDialog> createState() => _ModerationNoteDialogState();
+}
+
+class _ModerationNoteDialogState extends State<_ModerationNoteDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.approve ? 'Approve post?' : 'Reject post?'),
+        content: TextField(
+          controller: _controller,
+          minLines: 2,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: widget.approve
+                ? 'Review note (optional)'
+                : 'Reason for rejection (required)',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value = _controller.text.trim();
+              if (!widget.approve && value.length < 5) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Provide a rejection reason of at least 5 characters.',
+                    ),
+                  ),
+                );
+                return;
+              }
+              Navigator.pop(context, value);
+            },
+            child: Text(widget.approve ? 'Approve' : 'Reject'),
+          ),
+        ],
+      );
