@@ -362,7 +362,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
             right: 16,
             bottom: 30,
             child: FloatingActionButton.small(
-              backgroundColor: HC.purple,
+              backgroundColor: HC.lilac,
               onPressed: _recenterMap,
               child: const Icon(Icons.my_location, color: Colors.white),
             ),
@@ -393,7 +393,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   ) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: HC.purpleDeep,
+      backgroundColor: HC.lilac,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -450,16 +450,17 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                             Text(
                               discovery.categoryName!,
                               style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           const SizedBox(height: 8),
                           Text(
                             discovery.locationName ?? 'Nearby discovery',
                             style: const TextStyle(
-                              color: Colors.white54,
-                              fontSize: 13,
+                              color: Colors.white,
+                              fontSize: 14,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -482,8 +483,9 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.white70,
-                    height: 1.4,
+                    color: Colors.white,
+                    fontSize: 15,
+                    height: 1.45,
                   ),
                 ),
                 const SizedBox(height: 20),

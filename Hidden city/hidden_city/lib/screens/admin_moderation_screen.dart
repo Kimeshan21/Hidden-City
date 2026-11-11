@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../theme/hidden_city_theme.dart';
+import '../widgets/hc_gradient_background.dart';
+
 /// Database RLS and public.is_admin() enforce authorization; this screen is
 /// not an authorization boundary by itself.
 class AdminModerationScreen extends StatefulWidget {
@@ -98,7 +101,8 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Post moderation'), actions: [
+    backgroundColor: const Color(0xFFE3F5F1),
+    appBar: AppBar(flexibleSpace: const HCBarBackground(), title: const Text('Post moderation'), actions: [
       IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh), tooltip: 'Refresh queue'),
     ]),
     body: _loading ? const Center(child: CircularProgressIndicator())
@@ -117,7 +121,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
               Text('${post['title'] ?? 'Untitled'}', style: Theme.of(context).textTheme.titleLarge),
               if (isOwnPost) ...[
                 const SizedBox(height: 6),
-                const Text('Your own submission • another administrator must review this post.', style: TextStyle(color: Colors.orange)),
+                const Text('Your own submission • another administrator must review this post.', style: TextStyle(color: HC.brick, fontWeight: FontWeight.w700)),
               ],
               const SizedBox(height: 6),
               Text('${post['location_name'] ?? 'Location missing'}'),
