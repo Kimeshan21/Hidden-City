@@ -80,13 +80,18 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     try {
       final userId = _client.auth.currentUser?.id;
       if (userId == null) throw Exception('Sign in again to moderate posts.');
-      await _client.from('posts').update({
+      final updated = await _client.from('posts').update({
         'status': approve ? 'approved' : 'rejected',
         'moderation_note': note.isEmpty ? null : note,
         'moderated_by': userId,
         'moderated_at': DateTime.now().toUtc().toIso8601String(),
         if (approve) 'admin_pedestrian_access_confirmed': adminAccessConfirmed,
-      }).eq('id', post['id'] as String).eq('status', 'pending');
+      }).eq('id', post['id'] as String).eq('status', 'pending').select('id').maybeSingle();
+
+      // Do not report success if the post was already moderated or RLS blocked it.
+      if (updated == null) {
+        throw Exception('This post is no longer pending, or your administrator permissions do not allow this action. Refresh the queue.');
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(approve ? 'Post approved and published.' : 'Post rejected.')));
       await _load();
