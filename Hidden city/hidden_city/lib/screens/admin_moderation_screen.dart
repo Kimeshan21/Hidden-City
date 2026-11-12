@@ -190,3 +190,4 @@ class _ModerationNoteDialogState extends State<_ModerationNoteDialog> {
           ),
         ],
       );
+}
