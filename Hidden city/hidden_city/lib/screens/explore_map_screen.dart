@@ -6,6 +6,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/discovery.dart';
+import 'discovery_detail_screen.dart';
+import '../widgets/discovery_card.dart';
 import '../repositories/discovery_repository.dart';
 import '../services/supabase_service.dart';
 import '../theme/hidden_city_theme.dart';
@@ -106,8 +108,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     }
 
     try {
-      final discoveries =
-          await DiscoveryRepository().fetchApprovedDiscoveries();
+      final discoveries = await DiscoveryRepository()
+          .fetchApprovedDiscoveries();
 
       if (!mounted) return;
 
@@ -130,10 +132,12 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     final query = _searchController.text.trim().toLowerCase();
 
     return _discoveries.where((discovery) {
-      final categoryMatches = _selectedCategory == 'All' ||
+      final categoryMatches =
+          _selectedCategory == 'All' ||
           discovery.categoryName == _selectedCategory;
 
-      final searchMatches = query.isEmpty ||
+      final searchMatches =
+          query.isEmpty ||
           discovery.title.toLowerCase().contains(query) ||
           (discovery.description).toLowerCase().contains(query) ||
           (discovery.categoryName ?? '').toLowerCase().contains(query) ||
@@ -165,8 +169,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
             ),
             children: [
               TileLayer(
-                urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.hiddencity.app',
               ),
               MarkerLayer(
@@ -179,10 +182,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: HC.teal.withValues(alpha: 0.25),
-                        border: Border.all(
-                          color: HC.teal,
-                          width: 2,
-                        ),
+                        border: Border.all(color: HC.teal, width: 2),
                       ),
                       child: const Center(
                         child: CircleAvatar(
@@ -199,7 +199,11 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       height: 52,
                       child: GestureDetector(
                         onTap: () => _showDiscoveryDetails(context, discovery),
-                        child: _DiscoveryMarker(color: HC.accentFor(discovery.categoryName ?? 'Hidden gem')),
+                        child: _DiscoveryMarker(
+                          color: HC.accentFor(
+                            discovery.categoryName ?? 'Hidden gem',
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -226,11 +230,16 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                   Container(
                     width: double.infinity,
                     margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
+                    ),
                     decoration: BoxDecoration(
                       color: HC.lilac,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.16),
+                      ),
                     ),
                     child: const Row(
                       children: [
@@ -239,7 +248,10 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                         Expanded(
                           child: Text(
                             'Durban, KwaZulu-Natal, South Africa',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -260,22 +272,25 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                         child: TextField(
                           controller: _searchController,
                           onChanged: (_) => setState(() {}),
-                          style: const TextStyle(color: Colors.white),
+                          style: HC.fieldText,
+                          cursorColor: HC.ocean,
                           decoration: InputDecoration(
                             hintText: 'Search hidden spots, dining...',
-                            hintStyle: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.92),
+                            filled: true,
+                            fillColor: Colors.white,
+                            hintStyle: const TextStyle(
+                              color: Color(0xFF4A6B73),
                             ),
                             prefixIcon: const Icon(
                               Icons.search,
-                              color: Colors.white,
+                              color: HC.ocean,
                             ),
                             suffixIcon: _searchController.text.isEmpty
                                 ? null
                                 : IconButton(
                                     icon: const Icon(
                                       Icons.clear,
-                                      color: Colors.white70,
+                                      color: HC.ocean,
                                     ),
                                     onPressed: () {
                                       _searchController.clear();
@@ -283,8 +298,9 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                                     },
                                   ),
                             border: InputBorder.none,
-                            contentPadding:
-                                const EdgeInsets.symmetric(vertical: 14),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                            ),
                           ),
                         ),
                       ),
@@ -377,8 +393,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor:
-                      AlwaysStoppedAnimation<Color>(HC.orange),
+                  valueColor: AlwaysStoppedAnimation<Color>(HC.orange),
                 ),
               ),
             ),
@@ -387,144 +402,40 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     );
   }
 
-  void _showDiscoveryDetails(
-    BuildContext context,
-    Discovery discovery,
-  ) {
-    showModalBottomSheet(
+  void _showDiscoveryDetails(BuildContext context, Discovery discovery) {
+    showModalBottomSheet<void>(
       context: context,
-      backgroundColor: HC.lilac,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.75,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 90,
-                      height: 90,
-                      decoration: BoxDecoration(
-                        color: HC.orange.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.place,
-                        color: HC.orange,
-                        size: 42,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            discovery.title,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          if (discovery.categoryName != null)
-                            Text(
-                              discovery.categoryName!,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          const SizedBox(height: 8),
-                          Text(
-                            discovery.locationName ?? 'Nearby discovery',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _confirmationLabel(discovery.lastConfirmedAt),
-                            style: const TextStyle(
-                              color: HC.amber,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  discovery.description,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    height: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: HC.orange,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text(
-                      'Explore Details',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ),
+                DiscoveryCard(discovery: discovery),
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    DiscoveryDetailScreen.open(context, discovery);
+                  },
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('View full review'),
                 ),
               ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
-}
-
-String _confirmationLabel(DateTime confirmedAt) {
-  final age = DateTime.now().difference(confirmedAt);
-
-  if (age.inMinutes < 60) return 'Confirmed ${age.inMinutes}m ago';
-  if (age.inHours < 24) return 'Confirmed ${age.inHours}h ago';
-  return 'Confirmed ${age.inDays}d ago';
 }
 
 class _DiscoveryMarker extends StatelessWidget {

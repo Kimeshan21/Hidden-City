@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/discovery.dart';
+import '../theme/hidden_city_theme.dart';
 import '../repositories/discovery_repository.dart';
 import '../services/supabase_service.dart';
 import '../widgets/hc_gradient_background.dart';
@@ -65,12 +66,15 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     final query = _searchController.text.trim().toLowerCase();
     if (query.isEmpty) return _discoveries;
 
-    return _discoveries.where((item) =>
-      item.title.toLowerCase().contains(query) ||
-      item.description.toLowerCase().contains(query) ||
-      (item.categoryName ?? '').toLowerCase().contains(query) ||
-      (item.locationName ?? '').toLowerCase().contains(query)
-    ).toList();
+    return _discoveries
+        .where(
+          (item) =>
+              item.title.toLowerCase().contains(query) ||
+              item.description.toLowerCase().contains(query) ||
+              (item.categoryName ?? '').toLowerCase().contains(query) ||
+              (item.locationName ?? '').toLowerCase().contains(query),
+        )
+        .toList();
   }
 
   @override
@@ -97,18 +101,22 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: TextField(
                 controller: _searchController,
+                style: HC.fieldText,
+                cursorColor: HC.ocean,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'Search places, categories, or details',
                   prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _searchController.text.isEmpty ? null : IconButton(
-                    tooltip: 'Clear search',
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() {});
-                    },
-                    icon: const Icon(Icons.close),
-                  ),
+                  suffixIcon: _searchController.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.close),
+                        ),
                 ),
               ),
             ),
@@ -116,32 +124,35 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : _error != null
-                      ? _MessageState(
-                          icon: Icons.cloud_off_outlined,
-                          title: 'Something went wrong',
-                          message: _error!,
-                          actionLabel: 'Try again',
-                          onAction: _loadDiscoveries,
-                        )
-                      : results.isEmpty
-                          ? _MessageState(
-                              icon: Icons.travel_explore,
-                              title: _discoveries.isEmpty ? 'Your next favourite place is waiting' : 'No matching places',
-                              message: _discoveries.isEmpty
-                                  ? 'Approved community discoveries will appear here.'
-                                  : 'Try another search term.',
-                              actionLabel: _discoveries.isEmpty ? 'Refresh' : null,
-                              onAction: _discoveries.isEmpty ? _loadDiscoveries : null,
-                            )
-                          : RefreshIndicator(
-                              onRefresh: _loadDiscoveries,
-                              child: ListView.separated(
-                                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                                itemCount: results.length,
-                                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                                itemBuilder: (context, index) => DiscoveryCard(discovery: results[index]),
-                              ),
-                            ),
+                  ? _MessageState(
+                      icon: Icons.cloud_off_outlined,
+                      title: 'Something went wrong',
+                      message: _error!,
+                      actionLabel: 'Try again',
+                      onAction: _loadDiscoveries,
+                    )
+                  : results.isEmpty
+                  ? _MessageState(
+                      icon: Icons.travel_explore,
+                      title: _discoveries.isEmpty
+                          ? 'Your next favourite place is waiting'
+                          : 'No matching places',
+                      message: _discoveries.isEmpty
+                          ? 'Approved community discoveries will appear here.'
+                          : 'Try another search term.',
+                      actionLabel: _discoveries.isEmpty ? 'Refresh' : null,
+                      onAction: _discoveries.isEmpty ? _loadDiscoveries : null,
+                    )
+                  : RefreshIndicator(
+                      onRefresh: _loadDiscoveries,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        itemCount: results.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) =>
+                            DiscoveryCard(discovery: results[index]),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -175,12 +186,26 @@ class _MessageState extends StatelessWidget {
           children: [
             Icon(icon, size: 54, color: Theme.of(context).colorScheme.primary),
             const SizedBox(height: 16),
-            Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 18),
-              OutlinedButton.icon(onPressed: onAction, icon: const Icon(Icons.refresh), label: Text(actionLabel!)),
+              OutlinedButton.icon(
+                onPressed: onAction,
+                icon: const Icon(Icons.refresh),
+                label: Text(actionLabel!),
+              ),
             ],
           ],
         ),
