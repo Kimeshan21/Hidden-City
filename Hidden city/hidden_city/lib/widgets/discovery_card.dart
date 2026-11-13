@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../models/discovery.dart';
 import '../theme/hidden_city_theme.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DiscoveryCard extends StatelessWidget {
   const DiscoveryCard({
