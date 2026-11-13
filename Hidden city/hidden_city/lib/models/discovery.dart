@@ -12,6 +12,7 @@ class Discovery {
   final DateTime createdAt;
   final String? authorName;
   final String? authorAvatar;
+  final String? imagePath;
 
   const Discovery({
     required this.id,
@@ -25,6 +26,7 @@ class Discovery {
     required this.createdAt,
     required this.authorName,
     required this.authorAvatar,
+    required this.imagePath,
   });
 
   factory Discovery.fromMap(Map<String, dynamic> map) {
@@ -43,6 +45,7 @@ class Discovery {
       createdAt: DateTime.parse(map['created_at'] as String),
       authorName: map['author_name'] as String?,
       authorAvatar: map['author_avatar'] as String?,
+      imagePath: map['image_path'] as String?,
     );
   }
 }
