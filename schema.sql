@@ -137,6 +137,7 @@ for each row execute function public.handle_new_user();
 insert into public.categories (name,description,icon_name) values
 ('Food & Drinks','Food trucks, cafes and unusual places to eat.','restaurant'),
 ('Markets','Day markets, night markets and local stalls.','storefront'),
+('Shopping & Malls','Shopping malls, shops and local shopping spots.','shopping_bag'),
 ('Parks & Nature','Parks, picnic spots, trails and natural spaces.','park'),
 ('Animals & Wildlife','Interesting animal and wildlife sightings.','pets'),
 ('Activities','Interesting things to do and places to explore.','explore'),

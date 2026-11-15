@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/supabase_service.dart';
+import '../repositories/category_repository.dart';
 import '../services/post_location_validator.dart';
 import 'post_location_picker_screen.dart';
 import 'post_rules_screen.dart';
@@ -25,6 +26,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   final _latitude = TextEditingController();
   final _longitude = TextEditingController();
   File? _image;
+  List<PlaceCategory> _categories = [];
+  int? _categoryId;
+  bool _loadingCategories = true;
+  String? _categoryError;
+  int _categoryFieldVersion = 0;
   bool _submitting = false;
   bool _rulesAccepted = false;
   bool _validatingLocation = false;
@@ -37,7 +43,32 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   @override
   void initState() {
     super.initState();
+    _loadCategories();
     WidgetsBinding.instance.addPostFrameCallback((_) => _showRules());
+  }
+
+  Future<void> _loadCategories() async {
+    setState(() {
+      _loadingCategories = true;
+      _categoryError = null;
+    });
+    try {
+      final categories = await CategoryRepository().fetchCategories();
+      if (!mounted) return;
+      setState(() {
+        _categories = categories;
+        if (categories.isEmpty) {
+          _categoryError = 'No place categories are available yet.';
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(
+        () => _categoryError = 'Could not load place categories. Please retry.',
+      );
+    } finally {
+      if (mounted) setState(() => _loadingCategories = false);
+    }
   }
 
   Future<void> _showRules() async {
@@ -47,12 +78,16 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Before you post'),
-        content: const Text('Share genuine local discoveries and only images you have permission to use. Do not post harassment, hate, private information, illegal or dangerous activity, spam, or misleading content. Posts are reviewed before appearing publicly.'),
+        content: const Text(
+          'Share genuine local discoveries and only images you have permission to use. Do not post harassment, hate, private information, illegal or dangerous activity, spam, or misleading content. Posts are reviewed before appearing publicly.',
+        ),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(dialogContext).pop(false);
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PostRulesScreen()));
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PostRulesScreen()),
+              );
             },
             child: const Text('Read all rules'),
           ),
@@ -88,14 +123,22 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     final addressLine = 'Location: ${selected.address}';
     if (descriptionText.isEmpty) {
       _description.text = '$addressLine\n\n';
-      _description.selection = TextSelection.collapsed(offset: _description.text.length);
-    } else if (!descriptionText.toLowerCase().contains(selected.address.toLowerCase())) {
+      _description.selection = TextSelection.collapsed(
+        offset: _description.text.length,
+      );
+    } else if (!descriptionText.toLowerCase().contains(
+      selected.address.toLowerCase(),
+    )) {
       _description.text = '$descriptionText\n\n$addressLine';
-      _description.selection = TextSelection.collapsed(offset: _description.text.length);
+      _description.selection = TextSelection.collapsed(
+        offset: _description.text.length,
+      );
     }
     try {
       final assessment = await _locationValidator.assessSelectedLocation(
-        selected.latitude, selected.longitude, address: selected.address,
+        selected.latitude,
+        selected.longitude,
+        address: selected.address,
       );
       if (!mounted) return;
       setState(() {
@@ -156,19 +199,27 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_detectedAddress == null || _detectedAddress!.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Search for and select the place on the map first.')),
+        const SnackBar(
+          content: Text('Search for and select the place on the map first.'),
+        ),
       );
       return;
     }
     if (_validatingLocation) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please wait for the location assessment to finish.')),
+        const SnackBar(
+          content: Text('Please wait for the location assessment to finish.'),
+        ),
       );
       return;
     }
     if (!_pedestrianAccessConfirmed) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Confirm that you checked clear, safe pedestrian access at the real location.')),
+        const SnackBar(
+          content: Text(
+            'Confirm that you checked clear, safe pedestrian access at the real location.',
+          ),
+        ),
       );
       return;
     }
@@ -189,40 +240,49 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     setState(() => _submitting = true);
     try {
       final client = SupabaseService.client;
-      final post = await client.from('posts').insert({
-        'user_id': user.id,
-        'title': _title.text.trim(),
-        'description': _description.text.trim(),
-        'location_name': _location.text.trim(),
-        'detected_address': _detectedAddress,
-        'pedestrian_access_detected': _pedestrianAccessDetected,
-        'pedestrian_access_confirmed': _pedestrianAccessConfirmed,
-        'location_validation_note': _accessSummary,
-        'location_validated_at': DateTime.now().toUtc().toIso8601String(),
-        'latitude': double.parse(_latitude.text.trim()),
-        'longitude': double.parse(_longitude.text.trim()),
-        'status': 'pending',
-      }).select('id').single();
+      final post = await client
+          .from('posts')
+          .insert({
+            'user_id': user.id,
+            'title': _title.text.trim(),
+            'category_id': _categoryId,
+            'description': _description.text.trim(),
+            'location_name': _location.text.trim(),
+            'detected_address': _detectedAddress,
+            'pedestrian_access_detected': _pedestrianAccessDetected,
+            'pedestrian_access_confirmed': _pedestrianAccessConfirmed,
+            'location_validation_note': _accessSummary,
+            'location_validated_at': DateTime.now().toUtc().toIso8601String(),
+            'latitude': double.parse(_latitude.text.trim()),
+            'longitude': double.parse(_longitude.text.trim()),
+            'status': 'pending',
+          })
+          .select('id')
+          .single();
 
       final postId = post['id'] as String;
       final extension = _image!.path.split('.').last.toLowerCase();
-      final safeExtension = <String>{'jpg', 'jpeg', 'png', 'webp'}.contains(extension)
+      final safeExtension =
+          <String>{'jpg', 'jpeg', 'png', 'webp'}.contains(extension)
           ? extension
           : 'jpg';
-      final storagePath = '${user.id}/$postId-${DateTime.now().millisecondsSinceEpoch}.$safeExtension';
+      final storagePath =
+          '${user.id}/$postId-${DateTime.now().millisecondsSinceEpoch}.$safeExtension';
 
-      await client.storage.from('post-images').upload(
-        storagePath,
-        _image!,
-        fileOptions: FileOptions(
-          contentType: safeExtension == 'png'
-              ? 'image/png'
-              : safeExtension == 'webp'
+      await client.storage
+          .from('post-images')
+          .upload(
+            storagePath,
+            _image!,
+            fileOptions: FileOptions(
+              contentType: safeExtension == 'png'
+                  ? 'image/png'
+                  : safeExtension == 'webp'
                   ? 'image/webp'
                   : 'image/jpeg',
-          upsert: false,
-        ),
-      );
+              upsert: false,
+            ),
+          );
       await client.from('post_images').insert({
         'post_id': postId,
         'storage_path': storagePath,
@@ -237,13 +297,19 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       _longitude.clear();
       setState(() {
         _image = null;
+        _categoryId = null;
+        _categoryFieldVersion++;
         _detectedAddress = null;
         _accessSummary = null;
         _pedestrianAccessDetected = false;
         _pedestrianAccessConfirmed = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Post submitted for review. It will appear after approval.')),
+        const SnackBar(
+          content: Text(
+            'Post submitted for review. It will appear after approval.',
+          ),
+        ),
       );
     } on PostgrestException catch (error) {
       if (mounted) {
@@ -254,7 +320,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not submit your post. Please try again.')),
+          const SnackBar(
+            content: Text('Could not submit your post. Please try again.'),
+          ),
         );
       }
     } finally {
@@ -278,13 +346,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     appBar: AppBar(
       flexibleSpace: const HCBarBackground(),
       title: const Text('Create a Post'),
-      actions: [IconButton(
-        tooltip: 'Posting rules',
-        icon: const Icon(Icons.policy_outlined),
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const PostRulesScreen()),
+      actions: [
+        IconButton(
+          tooltip: 'Posting rules',
+          icon: const Icon(Icons.policy_outlined),
+          onPressed: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const PostRulesScreen())),
         ),
-      )],
+      ],
     ),
     body: SafeArea(
       child: Form(
@@ -292,8 +361,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text('Show the city something worth discovering.',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Show the city something worth discovering.',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: _submitting ? null : _pickImage,
@@ -312,56 +383,143 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               controller: _title,
               maxLength: 120,
               decoration: const InputDecoration(labelText: 'Post title'),
-              validator: (v) => (v?.trim().length ?? 0) < 3 ? 'Use at least 3 characters' : null,
+              validator: (v) => (v?.trim().length ?? 0) < 3
+                  ? 'Use at least 3 characters'
+                  : null,
             ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              key: ValueKey(_categoryFieldVersion),
+              initialValue: _categoryId,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Place category',
+                helperText:
+                    'Choose the category people will use to find this place.',
+                helperMaxLines: 2,
+              ),
+              hint: Text(
+                _loadingCategories
+                    ? 'Loading categories...'
+                    : 'Choose a category',
+              ),
+              items: _categories
+                  .map(
+                    (category) => DropdownMenuItem(
+                      value: category.id,
+                      child: Text(category.name),
+                    ),
+                  )
+                  .toList(),
+              onChanged:
+                  _submitting || _loadingCategories || _categoryError != null
+                  ? null
+                  : (value) => setState(() => _categoryId = value),
+              validator: (value) =>
+                  value == null ? 'Choose a place category.' : null,
+            ),
+            if (_categoryError != null) ...[
+              Text(
+                _categoryError!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              TextButton(
+                onPressed: _loadCategories,
+                child: const Text('Retry categories'),
+              ),
+            ],
             const SizedBox(height: 12),
             TextFormField(
               controller: _description,
               minLines: 3,
               maxLines: 6,
               maxLength: 5000,
-              decoration: const InputDecoration(labelText: 'Tell us about this place and where it is located'),
+              decoration: const InputDecoration(
+                labelText: 'Tell us about this place and where it is located',
+              ),
               validator: _validateDescription,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _location,
-              decoration: const InputDecoration(labelText: 'Place name / location'),
+              decoration: const InputDecoration(
+                labelText: 'Place name / location',
+              ),
               validator: _required,
             ),
             const SizedBox(height: 12),
             FilledButton.tonalIcon(
-              onPressed: (_submitting || _validatingLocation) ? null : _chooseLocation,
+              onPressed: (_submitting || _validatingLocation)
+                  ? null
+                  : _chooseLocation,
               icon: _validatingLocation
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.map_outlined),
-              label: Text(_validatingLocation ? 'Assessing selected place…' : 'Search and pin the place on a map'),
+              label: Text(
+                _validatingLocation
+                    ? 'Assessing selected place…'
+                    : 'Search and pin the place on a map',
+              ),
             ),
             if (_detectedAddress != null) ...[
               const SizedBox(height: 8),
-              Card(child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Selected address', style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(_detectedAddress!),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Icon(_pedestrianAccessDetected ? Icons.directions_walk : Icons.warning_amber_rounded,
-                      color: _pedestrianAccessDetected ? Colors.green : Theme.of(context).colorScheme.error),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(_accessSummary ?? 'Assessing pedestrian infrastructure…')),
-                  ]),
-                  const SizedBox(height: 8),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _pedestrianAccessConfirmed,
-                    onChanged: _validatingLocation ? null : (value) => setState(() => _pedestrianAccessConfirmed = value ?? false),
-                    title: const Text('I checked the real-world route and entrance and confirm clear, safe pedestrian access.'),
-                    subtitle: const Text('Map data cannot guarantee that a path is safe or open right now. Administrators must review this before publication.'),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Selected address',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(_detectedAddress!),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            _pedestrianAccessDetected
+                                ? Icons.directions_walk
+                                : Icons.warning_amber_rounded,
+                            color: _pedestrianAccessDetected
+                                ? Colors.green
+                                : Theme.of(context).colorScheme.error,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _accessSummary ??
+                                  'Assessing pedestrian infrastructure…',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: _pedestrianAccessConfirmed,
+                        onChanged: _validatingLocation
+                            ? null
+                            : (value) => setState(
+                                () =>
+                                    _pedestrianAccessConfirmed = value ?? false,
+                              ),
+                        title: const Text(
+                          'I checked the real-world route and entrance and confirm clear, safe pedestrian access.',
+                        ),
+                        subtitle: const Text(
+                          'Map data cannot guarantee that a path is safe or open right now. Administrators must review this before publication.',
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
-              )),
+                ),
+              ),
             ],
             const SizedBox(height: 12),
             TextFormField(
@@ -374,7 +532,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             TextFormField(
               controller: _longitude,
               readOnly: true,
-              decoration: const InputDecoration(labelText: 'Selected longitude'),
+              decoration: const InputDecoration(
+                labelText: 'Selected longitude',
+              ),
               validator: (v) => _coordinate(v, -180, 180),
             ),
             const SizedBox(height: 12),
@@ -387,9 +547,16 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: _submitting ? null : _submit,
+              onPressed:
+                  _submitting || _loadingCategories || _categoryError != null
+                  ? null
+                  : _submit,
               icon: _submitting
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.publish),
               label: Text(_submitting ? 'Submitting…' : 'Submit for review'),
             ),

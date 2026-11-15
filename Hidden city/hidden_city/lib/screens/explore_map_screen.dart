@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/discovery.dart';
+import '../repositories/category_repository.dart';
 import 'discovery_detail_screen.dart';
 import '../widgets/discovery_card.dart';
 import '../repositories/discovery_repository.dart';
@@ -18,7 +19,9 @@ import '../theme/hidden_city_theme.dart';
 /// When Supabase credentials are not supplied, the screen remains usable as
 /// an empty map so UI development can continue without exposing secrets.
 class ExploreMapScreen extends StatefulWidget {
-  const ExploreMapScreen({super.key});
+  const ExploreMapScreen({super.key, this.isActive = true});
+
+  final bool isActive;
 
   @override
   State<ExploreMapScreen> createState() => _ExploreMapScreenState();
@@ -30,15 +33,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   // unexpectedly move the user away from the requested city view.
   static const LatLng _defaultCenter = LatLng(-29.8587, 31.0218);
 
-  static const List<String> _categories = [
-    'All',
-    'Food & Drinks',
-    'Markets',
-    'Parks & Nature',
-    'Animals & Wildlife',
-    'Activities',
-    'Other',
-  ];
+  List<String> _categories = ['All'];
 
   final MapController _mapController = MapController();
   final TextEditingController _searchController = TextEditingController();
@@ -49,12 +44,19 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   bool _isLoadingLocation = true;
   bool _isLoadingDiscoveries = true;
   String? _discoveryError;
+  bool _fetchingDiscoveries = false;
 
   @override
   void initState() {
     super.initState();
     _determinePosition();
     _loadDiscoveries();
+  }
+
+  @override
+  void didUpdateWidget(covariant ExploreMapScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) _loadDiscoveries();
   }
 
   @override
@@ -102,11 +104,17 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   }
 
   Future<void> _loadDiscoveries() async {
+    if (_fetchingDiscoveries) return;
     if (!SupabaseService.isConfigured) {
       if (mounted) setState(() => _isLoadingDiscoveries = false);
       return;
     }
 
+    _fetchingDiscoveries = true;
+    setState(() {
+      _isLoadingDiscoveries = true;
+      _discoveryError = null;
+    });
     try {
       final discoveries = await DiscoveryRepository()
           .fetchApprovedDiscoveries();
@@ -115,9 +123,35 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
 
       setState(() {
         _discoveries = discoveries;
+        _categories = [
+          'All',
+          ...{
+            ..._categories.where((name) => name != 'All'),
+            ...discoveries.map((item) => item.categoryName).whereType<String>(),
+          },
+        ];
         _isLoadingDiscoveries = false;
         _discoveryError = null;
       });
+      // Use the same category names as the post form, even for categories
+      // that do not have approved discoveries yet.
+      try {
+        final categories = await CategoryRepository().fetchCategories();
+        if (!mounted) return;
+        setState(() {
+          _categories = [
+            'All',
+            ...{
+              ...categories.map((category) => category.name),
+              ...discoveries
+                  .map((item) => item.categoryName)
+                  .whereType<String>(),
+            },
+          ];
+        });
+      } catch (_) {
+        // Categories already present in the feed remain usable offline.
+      }
     } catch (_) {
       if (!mounted) return;
 
@@ -125,6 +159,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
         _isLoadingDiscoveries = false;
         _discoveryError = 'Could not load nearby discoveries.';
       });
+    } finally {
+      _fetchingDiscoveries = false;
     }
   }
 
@@ -134,7 +170,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     return _discoveries.where((discovery) {
       final categoryMatches =
           _selectedCategory == 'All' ||
-          discovery.categoryName == _selectedCategory;
+          discovery.categoryName?.trim().toLowerCase() ==
+              _selectedCategory.trim().toLowerCase();
 
       final searchMatches =
           query.isEmpty ||
@@ -373,6 +410,33 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                 ),
               ),
             ),
+
+          if (!_isLoadingDiscoveries &&
+              _discoveryError == null &&
+              discoveries.isEmpty)
+            Positioned(
+              top: 170,
+              left: 20,
+              right: 20,
+              child: const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text(
+                    'No approved places match these filters. New posts appear after admin approval.',
+                  ),
+                ),
+              ),
+            ),
+
+          Positioned(
+            right: 16,
+            bottom: 90,
+            child: IconButton.filled(
+              tooltip: 'Refresh approved places',
+              onPressed: _isLoadingDiscoveries ? null : _loadDiscoveries,
+              icon: const Icon(Icons.refresh),
+            ),
+          ),
 
           Positioned(
             right: 16,
