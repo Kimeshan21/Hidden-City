@@ -420,7 +420,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 28),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.96),
+                  color: Colors.white.withValues(alpha: 0.88),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: HC.teal, width: 1.5),
                   boxShadow: [
