@@ -100,6 +100,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return;
       }
 
+      final shouldUpload = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Use this profile photo?'),
+          content: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.memory(
+              bytes,
+              height: 220,
+              width: double.infinity,
+              fit: BoxFit.contain,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Choose another'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Save photo'),
+            ),
+          ],
+        ),
+      );
+      if (shouldUpload != true || !mounted) return;
+
       setState(() => _uploadingAvatar = true);
       final oldAvatarUrl = _avatarUrl;
       final path = '${user.id}/avatar_${DateTime.now().microsecondsSinceEpoch}.$extension';
