@@ -414,15 +414,30 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
           if (!_isLoadingDiscoveries &&
               _discoveryError == null &&
               discoveries.isEmpty)
-            Positioned(
-              top: 170,
-              left: 20,
-              right: 20,
-              child: const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text(
-                    'No approved places match these filters. New posts appear after admin approval.',
+            Align(
+              alignment: Alignment.center,
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 28),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: HC.teal, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Text(
+                  'No approved places match these filters.\\n'
+                  'New posts appear after admin approval.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFF263238),
+                    height: 1.45,
                   ),
                 ),
               ),
