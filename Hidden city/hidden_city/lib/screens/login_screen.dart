@@ -230,9 +230,62 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
+    if (username.isNotEmpty &&
+        !RegExp(r'^[a-zA-Z0-9_.]{3,20}
+        email: email,
+        password: password,
+        displayName: name,
+        username: username.isEmpty ? null : username,
+      );
+
+      if (!mounted) return;
+
+      if (response.session == null) {
+        _showMessage(
+          'Account created. Check your email to confirm your account.',
+        );
+      } else {
+        _showMessage('Account created successfully.');
+      }
+
+      Navigator.of(context).pop();
+    } on AuthException catch (error) {
+      if (mounted) {
+        final message = error.message.toLowerCase().contains('rate limit')
+            ? 'Too many confirmation emails have been requested. Please wait before trying again. Hidden City is configuring a dedicated email service.'
+            : error.message.toLowerCase().contains('already registered')
+                ? 'An account with this email already exists. Try logging in instead.'
+                : error.message;
+        _showMessage(message);
+      }
+    } catch (_) {
+      if (mounted) {
+        _showMessage('Unable to create your account. Please try again.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+).hasMatch(username)) {
+      _showMessage(
+        'Username must be 3–20 characters and contain only letters, numbers, dots or underscores.',
+      );
+      return;
+    }
+
     setState(() => _loading = true);
 
     try {
+      if (username.isNotEmpty) {
+        final available = await AuthService.isUsernameAvailable(username);
+        if (!available) {
+          _showMessage('That username is already taken. Please choose another.');
+          return;
+        }
+      }
+
       final response = await AuthService.signUp(
         email: email,
         password: password,
