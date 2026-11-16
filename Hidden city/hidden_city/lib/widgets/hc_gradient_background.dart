@@ -56,7 +56,7 @@ class _Splash extends StatelessWidget {
   }
 }
 
-/// The app logo in a rounded frame with a white border and soft shadow.
+/// The app logo using the transparent-edged Hidden City artwork.
 class HCLogoBadge extends StatelessWidget {
   const HCLogoBadge({super.key, this.size = 150});
 
@@ -64,26 +64,12 @@ class HCLogoBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.24),
-        border: Border.all(color: Colors.white, width: 4),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x55000000),
-            blurRadius: 24,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.2),
-        child: Image.asset(
-          'assets/images/hidden_city_icon.png',
-          width: size,
-          height: size,
-        ),
-      ),
+    return Image.asset(
+      'assets/images/hidden_city_icon.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
     );
   }
 }
