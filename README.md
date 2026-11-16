@@ -62,46 +62,35 @@ See [`BRANCHING_STRATEGY.md`](BRANCHING_STRATEGY.md). Work on feature branches, 
 Features that are not implemented in the current code should be treated as planned work, not as available functionality.
 
 ## App screenshots
-
-Screenshots of the current application are collected below. Add screenshots to `docs/screenshots/` (create the folder if it does not exist), then replace the placeholders with Markdown image links. Keep screenshots up to date with the version being demonstrated.
-
-> **How to add screenshots**
-> 1. Capture the app screen on an emulator or Android device.
-> 2. Save the image in `docs/screenshots/` using a descriptive filename (for example, `local-feed.png`).
-> 3. Replace the relevant placeholder below with `![Screen name](docs/screenshots/local-feed.png)`.
+Screenshots of the current application are collected below.
 
 ### Local Feed
 
-_Add a screenshot of the Local Feed here._
 
-<!-- Example: ![Local Feed](docs/screenshots/local-feed.png) -->
+![Local Feed](docs/screenshots/feed.png)
 
 ### Discover / Map
 
-_Add a screenshot of the Discover map or search screen here._
-
-<!-- Example: ![Discover](docs/screenshots/discover.png) -->
+![Map](docs/screenshots/map.png)
+![Map Post](docs/screenshots/map-post.png)
+![Discovery](docs/screenshots/discovery.png)
+![Feed](docs/screenshots/feed.png)
 
 ### Create a post
 
-_Add a screenshot of the post creation flow here._
-
-<!-- Example: ![Create post](docs/screenshots/create-post.png) -->
+![Create post](docs/screenshots/post%20creation.png)
 
 ### Discovery details
 
-_Add a screenshot of an individual discovery, including its uploaded photo, here._
-
-<!-- Example: ![Discovery details](docs/screenshots/discovery-details.png) -->
+![Discovery details](docs/screenshots/post.png)
+![Map Filters 1](docs/screenshots/discoverydetail1.png) ![Map filters 2](docs/screenshots/discoverydetail3.png)
 
 ### Profile / Authentication
 
-_Add a screenshot of the profile, sign-in, or registration screen here._
-
-<!-- Example: ![Profile](docs/screenshots/profile.png) -->
+![Login](docs/screenshots/login.png)
+![Profile](docs/screenshots/profile.png)
+![Posts](docs/screenshots/profile-post.png)
 
 ### Admin moderation (optional)
 
-_Add a screenshot of the admin moderation queue here, if included in the project demonstration._
-
-<!-- Example: ![Admin moderation](docs/screenshots/admin-moderation.png) -->
+![Admin approval/rejection](docs/screenshots/admin-approval-rejection.png) 
