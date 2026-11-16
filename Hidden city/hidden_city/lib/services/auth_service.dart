@@ -32,6 +32,14 @@ class AuthService {
     }
   }
 
+  static Future<bool> isUsernameAvailable(String username) async {
+    final result = await _client.rpc(
+      'is_username_available',
+      params: {'candidate_username': username.trim()},
+    );
+    return result == true;
+  }
+
   static Future<AuthResponse> signUp({
     required String email,
     required String password,
