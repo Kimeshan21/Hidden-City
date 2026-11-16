@@ -41,7 +41,10 @@ class _LoginScreenState extends State<LoginScreen> {
       await AuthService.signIn(email: email, password: password);
     } on AuthException catch (error) {
       if (mounted) {
-        _showMessage(error.message);
+        final message = error.message.toLowerCase().contains('email not confirmed')
+            ? 'Please confirm your email address using the link we sent before logging in.'
+            : error.message;
+        _showMessage(message);
       }
     } catch (_) {
       if (mounted) {
