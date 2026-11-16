@@ -432,7 +432,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                   ],
                 ),
                 child: const Text(
-                  'No approved places match these filters.\\n'
+                  'No approved places match these filters.\n\n'
                   'New posts appear after admin approval.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
