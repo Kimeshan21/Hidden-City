@@ -93,4 +93,10 @@ Screenshots of the current application are collected below.
 
 ### Admin moderation (optional)
 
-![Admin approval/rejection](docs/screenshots/admin-approval-rejection.png) 
+![Admin approval/rejection](docs/screenshots/admin-approval-rejection.png)
+
+#### What still needs to be added in the future:
+A forgot password feature
+An admin dashboard
+Improved quality-of-life features
+
